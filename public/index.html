@@ -47,8 +47,20 @@
   <details><summary>Details</summary><p>De 3-man-regel telt maximaal één keer per worp, bovenop andere opdrachten. Ook 2–1 telt mee, na het aanwijzen van de nieuwe 3-man. Een andere smijter met 2–1 neemt de rol over. Dubbel blijft dubbel; er is geen driedubbele status. Na elke worp is de volgende speler aan de beurt, ook bij dubbel.</p></details>
 </dialog>
 
+<dialog id="piet-rules-dialog" aria-labelledby="piet-rules-title">
+  <form method="dialog" class="dialog-head"><h2 class="z-h2" id="piet-rules-title">Pietjesbak</h2><button class="z-button z-button--text" aria-label="Sluiten">✕</button></form>
+  <div class="rules-list">
+    <div><b>Smijten</b><p>Iedereen begint met 9 krijtstreepjes. Smijt de drie dobbelstenen tot drie keer. Tussendoor moogt ge er laten liggen. Hoeveel keer de eerste smijt, zoveel keer mogen de anderen maximaal.</p></div>
+    <div><b>Punten</b><p>Een aas telt 100, een zes 60, de rest telt zijn ogen. Wie het hoogst smijt, veegt een streepje uit.</p></div>
+    <div class="number-rules"><span><strong>1-1-1</strong>Drie azen: alles weg</span><span><strong>4-5-6</strong>Soixante-neuf: 3 weg</span><span><strong>5-5-5</strong>Zand: 2 weg</span></div>
+    <div><b>Stoefen</b><p>Zeker van uw stuk? Veeg vóór uw eerste worp al een streepje uit. Wint ge de ronde, dan krijgt ge uw winst erbovenop. Verliest ge, dan komen er 2 streepjes bij.</p></div>
+    <div><b>Gelijk?</b><p>Barrage: wie gelijk staat smijt één dobbelsteen. De hoogste veegt 1 streepje uit.</p></div>
+  </div>
+  <details><summary>Details</summary><p>Zand van 6 is het hoogste zand. Soixante-neuf klopt elk zand, drie azen klopt alles. De winnaar van een ronde begint de volgende. Wie eerst geen streepjes meer heeft, wint; wie de meeste overhoudt, trakteert.</p></details>
+</dialog>
+
 <dialog id="reset-dialog" aria-labelledby="reset-title">
-  <h2 class="z-h2" id="reset-title">Nieuwe partij?</h2><p>Worpen en 3-man worden gewist. De kameroten blijven.</p>
+  <h2 class="z-h2" id="reset-title">Nieuwe partij?</h2><p id="reset-text">Worpen en 3-man worden gewist. De kameroten blijven.</p>
   <div class="dialog-actions"><button class="z-button z-button--secondary" id="cancel-reset">Annuleren</button><button class="z-button z-button--primary" id="confirm-reset">Nieuwe partij</button></div>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div><script type="module" src="/app.js"></script>

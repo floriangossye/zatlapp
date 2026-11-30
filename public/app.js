@@ -1,27 +1,30 @@
 import {animateDice} from './dice.js';
 import {gameArt} from './ds/game-art.js';
 import {freshGame, resolveRoll, randomDie, playersFromCount, threeManRoleEvent, MIN_PLAYERS, MAX_PLAYERS} from './game.js';
+import * as P from './pietjesbak.js';
 const $ = s => document.querySelector(s);
 const KEY = 'zatlapp.v1';
 let players = [], game = null, history = [], screen = 'hub', manual = false, rolling = false;
+let piet = null, pietHistory = [], crewTarget = 'three';
 try {
   const saved = JSON.parse(localStorage.getItem(KEY));
   if (saved && Array.isArray(saved.players)) {
     players = [...new Set(saved.players.filter(p => typeof p === 'string' && p.trim() && p.length <= 24))].slice(0,MAX_PLAYERS);
     const g = saved.game;
     if (g && Array.isArray(g.players) && JSON.stringify(g.players) === JSON.stringify(players) && players.length >= MIN_PLAYERS && Number.isInteger(g.turn) && g.turn >= 0 && g.turn < players.length && (g.threeMan === null || players.includes(g.threeMan)) && [1,2].includes(g.multiplier) && Number.isInteger(g.rolls) && g.rolls >= 0 && (!g.last || [g.last.a,g.last.b].every(n=>Number.isInteger(n)&&n>=1&&n<=6) && Array.isArray(g.last.events) && g.last.events.every(e=>typeof e.title==='string'&&typeof e.text==='string'))) game = g;
+    if (P.isValidPietjesbak(saved.pietjesbak, players)) piet = saved.pietjesbak;
   }
 } catch { /* Storage can be unavailable; play still works in memory. */ }
 if(game?.last)game.last.events=game.last.events.map(e=>e.type==='role'?threeManRoleEvent(game.last.player,game.multiplier):e.type==='free'?{...e,title:'Geen opdracht.',text:''}:e);
 const escape = text => String(text).replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-function save() { try {localStorage.setItem(KEY, JSON.stringify({players,game}));} catch { toast('Bewaren lukt niet in deze browser. Je kunt wel verder spelen.');} }
+function save() { try {localStorage.setItem(KEY, JSON.stringify({players,game,pietjesbak:piet}));} catch { toast('Bewaren lukt niet in deze browser. Je kunt wel verder spelen.');} }
 function toast(text) { $('#toast').textContent = text; $('#toast').classList.add('show'); clearTimeout(toast.timer); toast.timer=setTimeout(()=>$('#toast').classList.remove('show'),4000); }
 const initials = name => escape(/^Speler (\d+)$/.exec(name)?.[1] || name.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase());
 function avatar(name, state='') {return `<span class="z-avatar${state?` z-avatar--${state}`:''}" aria-hidden="true">${initials(name)}</span>`;}
 const pips = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const games = () => [
   {id:'play-three', title:'3-man', meta:'3-10 spelers · Dorstig zijn!', chip:game?'Verder spelen':'', tone:'active', art:'3-man', feature:true},
-  {title:'Pietjesbak', meta:'3-6 spelers · Opt gemak dobbelen!', chip:'Binnenkort beschikbaar', art:'Pietjesbak'},
+  {id:'play-piet', title:'Pietjesbak', meta:'3-6 spelers · Opt gemak dobbelen!', chip:piet?'Verder spelen':'Nieuw', tone:piet?'active':'', art:'Pietjesbak'},
   {title:'\'t Voil halfuurken', meta:'4-20 spelers · Genant vettig!', chip:'Binnenkort beschikbaar', art:'Voil halfuurken'},
 ];
 function gameCard(g) {
@@ -29,12 +32,14 @@ function gameCard(g) {
 }
 function renderHub() {
   $('#app').innerHTML = `<section class="hub"><h1 class="z-display">Wat spelen we vanavond?</h1><section aria-labelledby="games-title"><h2 class="sr-only" id="games-title">Spellen</h2><ul class="games">${games().map(gameCard).join('')}</ul></section></section>`;
-  $('#play-three').onclick = () => { if(players.length < MIN_PLAYERS)openCrew(); else startGame(); };
+  $('#play-three').onclick = () => { crewTarget='three'; if(players.length < MIN_PLAYERS)openCrew(); else startGame(); };
+  $('#play-piet').onclick = () => { crewTarget='piet'; if(players.length < MIN_PLAYERS)openCrew(); else startPiet(); };
 }
-function startGame() {if(!game)game=freshGame(players);screen='game';render();save();window.scrollTo({top:0,behavior:'smooth'});}
-function die(value, index) {
+function startChosen() {crewTarget==='piet'?startPiet():startGame();}
+function startGame() {if(!game)game=freshGame(players);if(screen!=='game')manual=false;screen='game';render();save();window.scrollTo({top:0,behavior:'smooth'});}
+function die(value, index, extra='') {
   const faces = [1,2,3,4,5,6].map(face => `<div class="die-face die-face--${face}" aria-hidden="true">${Array.from({length:9},(_,i)=>`<i class="${pips[face].includes(i)?'pip':''}"></i>`).join('')}</div>`).join('');
-  return `<div class="die-wrap"><span class="die-ground" aria-hidden="true"></span><span class="die-impact" aria-hidden="true"></span><div class="die die--${index} face-up-${value}" data-value="${value}" role="img" aria-label="${value} ogen"><div class="die-cube">${faces}</div></div></div>`;
+  return `<div class="die-wrap${extra}"><span class="die-ground" aria-hidden="true"></span><span class="die-impact" aria-hidden="true"></span><div class="die die--${index} face-up-${value}" data-value="${value}" role="img" aria-label="${value} ogen"><div class="die-cube">${faces}</div></div></div>`;
 }
 const badge = {role:'!', three:'3', give:'↗', drink:'↓', free:'–'};
 function resultLine(e) {
@@ -67,7 +72,7 @@ function renderGame() {
   $('#back-hub').onclick=()=>{if(!rolling){screen='hub';render();}};
   $('#show-rules').onclick=()=>$('#rules-dialog').showModal();
   $('#edit-crew').onclick=openCrew;
-  $('#new-game').onclick=()=>$('#reset-dialog').showModal();
+  $('#new-game').onclick=openReset;
   $('#toggle-manual').onclick=()=>{if(rolling)return;manual=!manual;renderGame();};
   $('#undo-button').onclick=()=>{if(!rolling&&history.length){game=history.pop();save();renderGame();}};
   if(manual)$('#manual-form').onsubmit=e=>{e.preventDefault();doRoll(Number($('#die-a').value),Number($('#die-b').value));};
@@ -96,7 +101,8 @@ async function doRoll(a,b) {
 }
 // After a roll, make sure the orders and the roll button are on screen (short phone viewports).
 function keepOrdersInView(){const el=$('.roll-controls');if(!el)return;const r=el.getBoundingClientRect();if(r.bottom>window.innerHeight)el.scrollIntoView({block:'end',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
-function render() {$('#crew-count').textContent=players.length;screen==='game'?renderGame():renderHub();}
+function render() {$('#crew-count').textContent=players.length;screen==='game'?renderGame():screen==='piet'?renderPiet():renderHub();}
+function openReset(){$('#reset-text').textContent=screen==='piet'?'Alle streepjes staan terug op 9. De kameroten blijven.':'Worpen en 3-man worden gewist. De kameroten blijven.';$('#reset-dialog').showModal();}
 function openCrew() {if(rolling)return;renderPlayers();$('#crew-dialog').showModal();}
 function renderPlayers() {
   const count = Math.min(MAX_PLAYERS, Math.max(MIN_PLAYERS, players.length || 4));
@@ -107,7 +113,7 @@ function renderPlayers() {
   $('#crew-done').disabled=players.length<MIN_PLAYERS;
   $('#crew-count').textContent=players.length;
 }
-function rosterChanged() {game=null;history=[];save();renderPlayers();if(screen==='game')screen='hub';render();}
+function rosterChanged() {game=null;history=[];piet=null;pietHistory=[];save();renderPlayers();if(screen!=='hub')screen='hub';render();}
 const fieldError=msg=>{$('#player-error').textContent=msg;$('#add-player').classList.add('z-field--error');$('#player-name').setAttribute('aria-invalid','true');};
 $('#add-player').onsubmit=e=>{
   e.preventDefault();const input=$('#player-name'), name=input.value.trim().replace(/\s+/g,' ');$('#player-error').textContent='';$('#add-player').classList.remove('z-field--error');$('#player-name').removeAttribute('aria-invalid');
@@ -127,12 +133,140 @@ $('#quick-start').onsubmit=e=>{
     rosterChanged();
   }
   $('#crew-dialog').close();
-  startGame();
+  startChosen();
 };
-$('#crew-done').onclick=()=>{$('#crew-dialog').close();startGame();};
+$('#crew-done').onclick=()=>{$('#crew-dialog').close();startChosen();};
 $('#crew-nav').onclick=openCrew;
 $('.brand').onclick=e=>{e.preventDefault();if(!rolling){screen='hub';render();}};
 $('#cancel-reset').onclick=()=>$('#reset-dialog').close();
-$('#confirm-reset').onclick=()=>{if(rolling)return;game=freshGame(players);history=[];save();$('#reset-dialog').close();renderGame();};
+$('#confirm-reset').onclick=()=>{if(rolling)return;if(screen==='piet'){piet=P.freshPietjesbak(players);pietHistory=[];}else{game=freshGame(players);history=[];}save();$('#reset-dialog').close();render();};
 for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',e=>{if(e.target===dialog){const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close();}});
+
+// ---------- Pietjesbak ----------
+const PIET_TOO_MANY = 6;
+function startPiet() {
+  if(players.length>PIET_TOO_MANY)toast(`Pietjesbak is op zijn best met 3 tot ${PIET_TOO_MANY}, maar allez, iedereen doet mee.`);
+  if(!piet)piet=P.freshPietjesbak(players);
+  screen='piet';manual=false;render();save();window.scrollTo({top:0,behavior:'smooth'});
+}
+function tally(count, start) {
+  const groups=Math.max(Math.ceil(start/3),Math.ceil(count/3));
+  let html='';
+  for(let g=0;g<groups;g++){
+    for(let i=0;i<3;i++)html+=`<i class="z-streepje${g*3+i<count?'':' z-streepje--gewist'}"></i>`;
+    html+=`<i class="z-streepje z-streepje--plat${count>=(g+1)*3?'':' z-streepje--gewist'}"></i>`;
+  }
+  return `<span class="z-streepjes" role="img" aria-label="${count} ${count===1?'streepje':'streepjes'}">${html}</span>`;
+}
+function pietNote(i) {
+  const s=piet, me=P.currentPlayer(s);
+  if(s.phase==='done')return i===s.winner?'Gewonnen!':P.losers(s).includes(i)?'Trakteert':'';
+  if(s.phase==='barrage'){if(!s.barrage.players.includes(i))return '';const r=s.barrage.rolls[i];return r?`Barrage: ${r}`:i===me?'Barrage, aan de beurt':'Barrage';}
+  const r=s.results.find(r=>r.player===i);
+  const stoefed=s.stoef.includes(i);
+  if(r)return `${P.scoreThrow(r.dice).label}${stoefed?' · stoeft':''}`;
+  if(i===me)return stoefed?'Stoeft! Aan de beurt':'Aan de beurt';
+  return '';
+}
+function scoreRow(name,i) {
+  const s=piet, cur=s.phase!=='done'&&i===P.currentPlayer(s), st=s.stoef.includes(i);
+  const cls=st?' z-score-row--stoef':cur?' z-score-row--current':'';
+  return `<li class="z-score-row${cls}"${cur?' aria-current="true"':''}>${avatar(name,st?'three-man':cur?'current':'')}<span class="z-score-row__text"><span class="z-score-row__name">${escape(name)}</span><span class="z-score-row__note">${escape(pietNote(i))}</span></span>${tally(s.streepjes[i],s.start)}</li>`;
+}
+function pietLines() {
+  const s=piet, lines=[], name=i=>s.players[i];
+  const line=(badge,text,role=false)=>`<div class="z-result${role?' z-result--role':''}"><span class="z-result__badge" aria-hidden="true">${badge}</span><p class="z-result__text">${escape(text)}</p></div>`;
+  if(s.phase==='done'){
+    lines.push(line('★',`${name(s.winner)} heeft geen streepjes meer: gewonnen!`,true));
+    {const l=P.losers(s);lines.push(line('🍺',l.length===1?`${name(l[0])} heeft de meeste streepjes en trakteert.`:`${l.map(name).join(' en ')} hebben evenveel streepjes over en trakteren samen.`));}
+    return lines.join('');
+  }
+  const L=s.last;
+  if(L&&s.results.length===0&&s.throws===0&&s.phase==='turn'){
+    const what=L.kind==='azen'?'Drie azen! Alles weg':L.kind==='barrage'?'Barrage gewonnen: 1 streepje weg':`${L.kind==='punten'?`Met ${L.label} punten`:L.label}: ${L.wiped} ${L.wiped===1?'streepje':'streepjes'} weg`;
+    lines.push(line(L.kind==='punten'||L.kind==='barrage'?'✓':'★',`Ronde ${L.round}: ${name(L.winner)} wint. ${what}.`));
+    if(L.stoefLost.length)lines.push(line('!',`${L.stoefLost.map(name).join(' en ')} stoefte${L.stoefLost.length>1?'n':''} voor niks: 2 streepjes erbij.`,true));
+  }
+  if(s.phase==='barrage'){
+    lines.push(line('=',`Gelijk met ${s.barrage.best.toLowerCase()}! ${s.barrage.again?'Weer gelijk, nog eens.':'Barrage: één dobbelsteen, de hoogste wint.'}`,true));
+    return lines.join('');
+  }
+  const best=P.toBeat(s);
+  if(best)lines.push(line(best.score.kind==='punten'?'↑':'★',`Te kloppen: ${best.score.kind==='punten'?`${best.score.label} punten`:best.score.label.toLowerCase()} (${name(best.player)})`));
+  if(s.dice[0]&&s.throws>0){const sc=P.scoreThrow(s.dice);lines.push(line('•',`Ge hebt nu ${sc.kind==='punten'?`${sc.label} punten`:sc.label.toLowerCase()}${best&&sc.rank<=best.score.rank?', nog niet genoeg':''}.`));}
+  const me=P.currentPlayer(s);
+  if(s.stoef.includes(me))lines.push(line('!',`${name(me)} stoeft! Niet gewonnen? Dan komen er 2 streepjes bij.`,true));
+  if(!lines.length)lines.push(`<p class="z-caption">Smijt om te beginnen. Zeker van uw stuk? Stoef!</p>`);
+  return lines.join('');
+}
+function renderPiet() {
+  const s=piet, me=s.phase==='done'?s.winner:P.currentPlayer(s), barrage=s.phase==='barrage';
+  const left=s.maxThrows-s.throws;
+  const caption=s.phase==='done'?'Gewonnen!':barrage?'Barrage':s.throws===0?(s.pos===0?`Begint · ronde ${s.round}`:`Aan de beurt · max. ${s.maxThrows} ${s.maxThrows===1?'worp':'worpen'}`):`Worp ${s.throws} van ${s.maxThrows}`;
+  let diceHtml;
+  if(barrage){const v=s.barrage.rolls[s.barrage.players[s.barrage.pos-1]]||6;diceHtml=die(v,0);}
+  else {
+    const shown=s.dice[0]?s.dice:(s.phase==='turn'&&s.last?.results?.length?s.last.results.find(r=>r.player===s.last.winner).dice:[6,5,4]);
+    const idle=!s.dice[0];
+    diceHtml=shown.map((v,i)=>die(v,i,`${s.held[i]?' is-held':''}${idle?' is-idle':''}`)).join('');
+  }
+  const canHold=P.canHold(s)&&!rolling;
+  let controls='';
+  if(s.phase==='done') controls=`<button class="z-button z-button--primary z-button--wide" id="piet-again">Nog een partij!</button>`;
+  else if(barrage) controls=manual?manualDice(1,'Barrage ingeven'):`<button class="z-button z-button--primary z-button--wide" id="piet-roll">${escape(s.players[me])}, smijt één dobbelsteen</button>`;
+  else {
+    const label=s.throws===0?'Smijten!':left===1?'Laatste worp':'Nog eens smijten';
+    controls=(manual?manualDice(3,s.throws===0?'Worp ingeven':'Volgende worp ingeven'):`<button class="z-button z-button--primary z-button--wide" id="piet-roll">${label}</button>`)
+      +`<div class="piet-secondary">${P.canStoef(s)?`<button class="z-button z-button--secondary z-button--wide" id="piet-stoef">Stoefen: nu al 1 streepje weg</button>`:''}${s.throws>0?`<button class="z-button z-button--secondary z-button--wide" id="piet-stand">Laten staan (${escape(P.scoreThrow(s.dice).label)})</button>`:''}</div>`;
+  }
+  $('#app').innerHTML=`<section class="play-screen piet-screen">
+  <div class="play-top"><button class="z-button z-button--text" id="back-hub">‹ Spellen</button><h1 class="z-h3">Pietjesbak</h1><button class="z-button z-button--text rules" id="show-rules">Spelregels</button></div>
+  <div class="play-layout">
+    <div class="roll-col">
+      <p class="turn"><span class="z-caption">${caption}</span><span class="z-h1">${escape(s.players[me])}</span></p>
+      <div class="z-bak"><div class="z-bak__felt"><div class="dice-stage piet-stage${barrage?' is-barrage':''} ${rolling?'rolling':''}" id="dice-stage">${diceHtml}</div></div></div>
+      <p class="z-caption hold-hint">${canHold?'Tik op een dobbelsteen om hem te laten liggen.':'&nbsp;'}</p>
+      <div class="results" aria-live="polite" aria-atomic="true">${pietLines()}</div>
+      <div class="roll-controls">${controls}<div class="under-roll"><button class="z-button z-button--text" id="toggle-manual"${s.phase==='done'?' hidden':''}>${manual?'Smijten op de gsm':'Echte dobbelstenen?'}</button><button class="z-button z-button--text" id="undo-button" ${pietHistory.length?'':'disabled'}>↶ Oeps, terug</button></div></div>
+    </div>
+    <aside class="seats-col" aria-label="Streepjes"><ol class="score-board">${s.players.map(scoreRow).join('')}</ol><div class="seats-edit"><button class="z-button z-button--text" id="edit-crew">Kameroten aanpassen</button><button class="z-button z-button--text" id="new-game">Nieuwe partij</button></div></aside>
+  </div></section>`;
+  $('#back-hub').onclick=()=>{if(!rolling){screen='hub';render();}};
+  $('#show-rules').onclick=()=>$('#piet-rules-dialog').showModal();
+  $('#edit-crew').onclick=openCrew;
+  $('#new-game').onclick=openReset;
+  $('#toggle-manual').onclick=()=>{if(rolling)return;manual=!manual;renderPiet();};
+  $('#undo-button').onclick=()=>{if(!rolling&&pietHistory.length){piet=pietHistory.pop();save();renderPiet();}};
+  $('#piet-again')?.addEventListener('click',()=>{piet=P.freshPietjesbak(players);pietHistory=[];save();renderPiet();});
+  $('#piet-stoef')?.addEventListener('click',()=>pietStep(()=>P.stoef(piet)));
+  $('#piet-stand')?.addEventListener('click',()=>pietStep(()=>P.stand(piet)));
+  $('#piet-roll')?.addEventListener('click',()=>barrage?pietRoll([randomDie()]):pietRoll([randomDie(),randomDie(),randomDie()]));
+  $('#manual-form')?.addEventListener('submit',e=>{e.preventDefault();pietRoll([...document.querySelectorAll('#manual-form select')].map(x=>Number(x.value)));});
+  if(canHold)document.querySelectorAll('.piet-stage .die-wrap').forEach((w,i)=>{w.setAttribute('role','button');w.tabIndex=0;w.setAttribute('aria-pressed',String(s.held[i]));w.setAttribute('aria-label',`${s.dice[i]} ogen${s.held[i]?', blijft liggen':''}. Tik om ${s.held[i]?'opnieuw te smijten':'te laten liggen'}.`);
+    const act=()=>{try{piet=P.toggleHold(piet,i);save();renderPiet();}catch(err){toast(err.message);}};w.onclick=act;w.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act();}};});
+}
+function manualDice(n,label) {
+  const s=piet, opts=v=>[1,2,3,4,5,6].map(k=>`<option${k===v?' selected':''}>${k}</option>`).join('');
+  const fields=Array.from({length:n},(_,i)=>{const held=n===3&&s.throws>0&&s.held[i];return `<div class="z-field"><label class="z-field__label" for="pd-${i}">${n===1?'Dobbelsteen':`Steen ${i+1}`}${held?' (ligt)':''}</label><select class="z-field__input" id="pd-${i}"${held?' disabled':''}>${opts(held?s.dice[i]:(s.dice[i]||1))}</select></div>`;}).join('');
+  return `<form id="manual-form"><div class="manual-inputs manual-inputs--${n}">${fields}</div><button class="z-button z-button--primary z-button--wide" type="submit">${label}</button></form>`;
+}
+function pietStep(fn) {
+  if(rolling)return;
+  try {const next=fn();pietHistory.push(structuredClone(piet));if(pietHistory.length>80)pietHistory.shift();piet=next;save();renderPiet();keepOrdersInView();}
+  catch(err){toast(err.message);}
+}
+async function pietRoll(values) {
+  if(rolling)return;
+  const barrage=piet.phase==='barrage';
+  rolling=true;
+  const stage=$('#dice-stage');
+  stage.classList.add('rolling');stage.setAttribute('aria-busy','true');$('.roll-col').classList.add('is-rolling');
+  document.querySelectorAll('.roll-controls button,.roll-controls select,#back-hub,#new-game,#edit-crew').forEach(el=>el.disabled=true);
+  const moving=barrage?values:values.filter((_,i)=>!(piet.throws>0&&piet.held[i]));
+  try {if(!manual)await animateDice(stage,moving,{reducedMotion:window.matchMedia('(prefers-reduced-motion: reduce)').matches,selector:'.die-wrap:not(.is-held) .die'});}
+  catch {/* Never lose a roll over an animation. */}
+  rolling=false;
+  if(screen!=='piet')return;
+  pietStep(()=>barrage?P.barrageRoll(piet,values[0]):P.roll(piet,values));
+}
 render();
