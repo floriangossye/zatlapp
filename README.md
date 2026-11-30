@@ -27,7 +27,7 @@ npm test
 | `public/ds.html` | Galerij met alle onderdelen live: `/ds.html` |
 | `public/styles.css` | Alleen layout van de app; geen eigen kleuren |
 
-Een token wijzigen: pas de variabele aan in Figma → exporteer naar `design/figma-tokens.json` → `npm run tokens`. `npm test` faalt als `tokens.css` niet meer overeenkomt met de export, als componenten een token gebruiken dat niet in Figma bestaat, of als er primitieven of losse hexkleuren in componenten staan.
+Een token wijzigen: pas de variabele aan in Figma en vraag Claude in het Zatlapp-project om **"sync tokens"**. Claude exporteert de variabelen via de Figma-koppeling naar `design/figma-tokens.json`, draait `npm run tokens` en opent een PR. (De Figma-variabelen-API voor automatische export bestaat alleen op Figma Enterprise.) `npm test` faalt als `tokens.css` niet meer overeenkomt met de export, als componenten een token gebruiken dat niet in Figma bestaat, of als er primitieven of losse hexkleuren in componenten staan.
 
 Lagen: primitieven (`--primitive-oak-900`) → semantische rollen (`--color-surface-card`) → componenten. Componenten gebruiken alleen semantische tokens, zodat een later dagthema enkel de tweede laag hoeft te herdefiniëren.
 
