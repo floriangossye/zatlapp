@@ -1,15 +1,15 @@
 import {animateDice} from './dice.js';
 import {gameArt} from './ds/game-art.js';
-import {freshGame, resolveRoll, randomDie, playersFromCount, threeManRoleEvent} from './game.js';
+import {freshGame, resolveRoll, randomDie, playersFromCount, threeManRoleEvent, MIN_PLAYERS, MAX_PLAYERS} from './game.js';
 const $ = s => document.querySelector(s);
 const KEY = 'zatlapp.v1';
 let players = [], game = null, history = [], screen = 'hub', manual = false, rolling = false;
 try {
   const saved = JSON.parse(localStorage.getItem(KEY));
   if (saved && Array.isArray(saved.players)) {
-    players = [...new Set(saved.players.filter(p => typeof p === 'string' && p.trim() && p.length <= 24))].slice(0,16);
+    players = [...new Set(saved.players.filter(p => typeof p === 'string' && p.trim() && p.length <= 24))].slice(0,MAX_PLAYERS);
     const g = saved.game;
-    if (g && Array.isArray(g.players) && JSON.stringify(g.players) === JSON.stringify(players) && players.length >= 2 && Number.isInteger(g.turn) && g.turn >= 0 && g.turn < players.length && (g.threeMan === null || players.includes(g.threeMan)) && [1,2].includes(g.multiplier) && Number.isInteger(g.rolls) && g.rolls >= 0 && (!g.last || [g.last.a,g.last.b].every(n=>Number.isInteger(n)&&n>=1&&n<=6) && Array.isArray(g.last.events) && g.last.events.every(e=>typeof e.title==='string'&&typeof e.text==='string'))) game = g;
+    if (g && Array.isArray(g.players) && JSON.stringify(g.players) === JSON.stringify(players) && players.length >= MIN_PLAYERS && Number.isInteger(g.turn) && g.turn >= 0 && g.turn < players.length && (g.threeMan === null || players.includes(g.threeMan)) && [1,2].includes(g.multiplier) && Number.isInteger(g.rolls) && g.rolls >= 0 && (!g.last || [g.last.a,g.last.b].every(n=>Number.isInteger(n)&&n>=1&&n<=6) && Array.isArray(g.last.events) && g.last.events.every(e=>typeof e.title==='string'&&typeof e.text==='string'))) game = g;
   }
 } catch { /* Storage can be unavailable; play still works in memory. */ }
 if(game?.last)game.last.events=game.last.events.map(e=>e.type==='role'?threeManRoleEvent(game.last.player,game.multiplier):e.type==='free'?{...e,title:'Geen opdracht.',text:''}:e);
@@ -29,7 +29,7 @@ function gameCard(g) {
 }
 function renderHub() {
   $('#app').innerHTML = `<section class="hub"><h1 class="z-display">Wat spelen we vanavond?</h1><section aria-labelledby="games-title"><h2 class="sr-only" id="games-title">Spellen</h2><ul class="games">${games().map(gameCard).join('')}</ul></section></section>`;
-  $('#play-three').onclick = () => { if(players.length < 2)openCrew(); else startGame(); };
+  $('#play-three').onclick = () => { if(players.length < MIN_PLAYERS)openCrew(); else startGame(); };
 }
 function startGame() {if(!game)game=freshGame(players);screen='game';render();save();window.scrollTo({top:0,behavior:'smooth'});}
 function die(value, index) {
@@ -99,12 +99,12 @@ function keepOrdersInView(){const el=$('.roll-controls');if(!el)return;const r=e
 function render() {$('#crew-count').textContent=players.length;screen==='game'?renderGame():renderHub();}
 function openCrew() {if(rolling)return;renderPlayers();$('#crew-dialog').showModal();}
 function renderPlayers() {
-  const count = Math.max(2, players.length || 4);
-  $('#player-count').innerHTML = Array.from({length:15}, (_,i) => `<option value="${i+2}" ${i+2===count?'selected':''}>${i+2} spelers</option>`).join('');
+  const count = Math.min(MAX_PLAYERS, Math.max(MIN_PLAYERS, players.length || 4));
+  $('#player-count').innerHTML = Array.from({length:MAX_PLAYERS-MIN_PLAYERS+1}, (_,i) => i+MIN_PLAYERS).map(n => `<option value="${n}" ${n===count?'selected':''}>${n} spelers</option>`).join('');
   $('#player-list').innerHTML=players.map((p,i)=>`<li class="z-player-row">${avatar(p)}<span class="z-player-row__text"><span class="z-player-row__name">${escape(p)}</span></span><span class="player-actions"><button class="z-button z-button--text" data-up="${i}" aria-label="${escape(p)} eerder aan de beurt" ${i===0?'disabled':''}>↑</button><button class="z-button z-button--text" data-remove="${i}" aria-label="${escape(p)} verwijderen">✕</button></span></li>`).join('') || '<li class="z-caption">Nog geen namen.</li>';
   $('#roster-warning').textContent=game?'Spelers wijzigen start een nieuwe partij.':'';
-  $('#crew-done').textContent=players.length<2?'Nog minstens 2 man nodig':'De kameroten zijn compleet';
-  $('#crew-done').disabled=players.length<2;
+  $('#crew-done').textContent=players.length<MIN_PLAYERS?`Nog minstens ${MIN_PLAYERS} man nodig`:'De kameroten zijn compleet';
+  $('#crew-done').disabled=players.length<MIN_PLAYERS;
   $('#crew-count').textContent=players.length;
 }
 function rosterChanged() {game=null;history=[];save();renderPlayers();if(screen==='game')screen='hub';render();}
@@ -113,7 +113,7 @@ $('#add-player').onsubmit=e=>{
   e.preventDefault();const input=$('#player-name'), name=input.value.trim().replace(/\s+/g,' ');$('#player-error').textContent='';$('#add-player').classList.remove('z-field--error');$('#player-name').removeAttribute('aria-invalid');
   if(!name){fieldError('Vul een naam in.');return;}
   if(players.some(p=>p.toLocaleLowerCase()===name.toLocaleLowerCase())){fieldError('Die naam staat er al tussen.');return;}
-  if(players.length>=16){fieldError('Maximaal 16 spelers.');return;}
+  if(players.length>=MAX_PLAYERS){fieldError(`Maximaal ${MAX_PLAYERS} spelers.`);return;}
   players.push(name);input.value='';rosterChanged();input.focus();
 };
 $('#player-list').onclick=e=>{const remove=e.target.closest('[data-remove]'),up=e.target.closest('[data-up]');if(remove){players.splice(Number(remove.dataset.remove),1);rosterChanged();}if(up){const i=Number(up.dataset.up);if(i>0){[players[i-1],players[i]]=[players[i],players[i-1]];rosterChanged();}}};

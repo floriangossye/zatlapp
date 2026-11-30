@@ -1,6 +1,7 @@
 // Pure rules: no DOM, storage or random values. UI and tests share this engine.
+export const MIN_PLAYERS = 3, MAX_PLAYERS = 10;
 export function playersFromCount(count) {
-  if (!Number.isInteger(count) || count < 2 || count > 16) throw new Error('Kies 2 tot 16 spelers.');
+  if (!Number.isInteger(count) || count < MIN_PLAYERS || count > MAX_PLAYERS) throw new Error(`Kies ${MIN_PLAYERS} tot ${MAX_PLAYERS} spelers.`);
   return Array.from({length: count}, (_, i) => `Speler ${i + 1}`);
 }
 export function threeManRoleEvent(player, multiplier) {
@@ -10,7 +11,7 @@ export function freshGame(players) {
   return { players: [...players], turn: 0, threeMan: null, multiplier: 1, rolls: 0, last: null };
 }
 export function resolveRoll(state, a, b) {
-  if (!state || state.players.length < 2) throw new Error('Voeg minstens 2 spelers toe.');
+  if (!state || state.players.length < MIN_PLAYERS) throw new Error(`Voeg minstens ${MIN_PLAYERS} spelers toe.`);
   if (![a,b].every(n => Number.isInteger(n) && n >= 1 && n <= 6)) throw new Error('Ongeldige dobbelsteen.');
   const next = structuredClone(state);
   const player = state.players[state.turn];

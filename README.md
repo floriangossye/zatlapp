@@ -50,7 +50,7 @@ De hosting is nog niet geactiveerd vanuit deze checkout: aanmelden en het juiste
 
 ## Spelers
 
-3-man kan direct starten met alleen het aantal spelers (2–16). De app gebruikt dan Speler 1, Speler 2, enzovoort, volgens de zitvolgorde. Namen toevoegen blijft optioneel via **Namen toevoegen**. De gekozen spelers en de partij blijven lokaal bewaard; een andere groep start een nieuwe partij.
+3-man kan direct starten met alleen het aantal spelers (3–10). De app gebruikt dan Speler 1, Speler 2, enzovoort, volgens de zitvolgorde. Namen toevoegen blijft optioneel via **Namen toevoegen**. De gekozen spelers en de partij blijven lokaal bewaard; een andere groep start een nieuwe partij.
 
 ## Regels in deze POC
 
