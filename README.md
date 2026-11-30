@@ -92,6 +92,14 @@ Regels in `public/pietjesbak.js` (puur, getest in `tests/pietjesbak.test.js`), s
 - De winnaar van een ronde begint de volgende. Wie eerst op 0 staat wint; wie de meeste overhoudt trakteert.
 - Echte dobbelstenen: worpen ingeven, de app houdt de streepjes bij.
 
+## Spelregels
+
+Een aparte sectie op de hub met de regels van drankspelletjes met een gewoon boek kaarten: Das Boot, Paardenrace, Circle of Death, Circle of Death Extreme en Kaartjen blaas. Ze zijn **om te lezen**, niet om in de app te spelen: een lijst met "Lezen ›" in plaats van speltegels, en elke regelpagina heeft het label *Spelregels · kaartspel*.
+
+- Inhoud in `public/spelregels.js`, getest in `tests/spelregels.test.js`. Elk spel volgt hetzelfde sjabloon: naam, één zin, spelers · duur · zwaarte (Rustig, Stevig, Zatlap), wat heb je nodig, genummerde stappen per deel, en eventueel een lijst met kaarten en wat ze betekenen.
+- Elke pagina heeft een eigen adres (`/#spelregels/das-boot`), zodat de terugknop van de gsm werkt en je een link kunt doorsturen.
+- Ontwerp in Figma: 📱 Patterns › *Mobile/Hub/Met spelregels*, *Mobile/Spelregels/Das Boot* en *Mobile/Spelregels/Circle of Death*; componenten *Rule step*, *Card rule* en *Rules row* (🧩 Components › Molecules/Spelregels).
+
 ## Dobbelanimatie
 
 Digitale worpen gebruiken twee CSS-kubussen met zes vaste vlakken. Ze tuimelen onafhankelijk en landen met een stuiter. De eindstand is een vlak bovenaanzicht met alleen het gekozen vlak zichtbaar, zodat andere ogen op de zijkanten de uitslag niet verwarren. De animatie duurt ongeveer één seconde; invoer wordt tijdens de worp geblokkeerd. Bij verminderde beweging en handmatig ingevoerde worpen verschijnt het resultaat direct. Er zijn geen extra dependencies.
