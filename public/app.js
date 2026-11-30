@@ -20,7 +20,7 @@ const escape = text => String(text).replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&
 function save() { try {localStorage.setItem(KEY, JSON.stringify({players,game,pietjesbak:piet}));} catch { toast('Bewaren lukt niet in deze browser. Je kunt wel verder spelen.');} }
 function toast(text) { $('#toast').textContent = text; $('#toast').classList.add('show'); clearTimeout(toast.timer); toast.timer=setTimeout(()=>$('#toast').classList.remove('show'),4000); }
 const initials = name => escape(/^Speler (\d+)$/.exec(name)?.[1] || name.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase());
-function avatar(name, state='') {return `<span class="z-avatar${state?` z-avatar--${state}`:''}" aria-hidden="true">${initials(name)}</span>`;}
+function avatar(name, ...states) {return `<span class="z-avatar${states.filter(Boolean).map(st=>` z-avatar--${st}`).join('')}" aria-hidden="true">${initials(name)}</span>`;}
 const pips = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const games = () => [
   {id:'play-three', title:'3-man', meta:'3-10 spelers · Dorstig zijn!', chip:game?'Verder spelen':'', tone:'active', art:'3-man', feature:true},
@@ -48,9 +48,8 @@ function resultLine(e) {
 }
 function seat(p,i) {
   const current = i===game.turn, three = p===game.threeMan;
-  const state = three ? 'three-man' : current ? 'current' : '';
   const note = three ? (game.multiplier===2?'Dubbel 3-man':'3-man') : current ? 'Aan de beurt' : '';
-  return `<li class="z-player-row${current?' z-player-row--current':''}${three?' z-player-row--three-man':''}"${current?' aria-current="true"':''}>${avatar(p, current&&!three?'current':state)}<span class="z-player-row__text"><span class="z-player-row__name">${escape(p)}</span><span class="z-player-row__note">${note}</span></span></li>`;
+  return `<li class="z-player-row${current?' z-player-row--current':''}${three?' z-player-row--role':''}"${current?' aria-current="true"':''}>${avatar(p, current&&'current', three&&'role')}<span class="z-player-row__text"><span class="z-player-row__name">${escape(p)}</span><span class="z-player-row__note">${note}</span></span></li>`;
 }
 function renderGame() {
   const last = game.last, current = game.players[game.turn];
@@ -65,7 +64,7 @@ function renderGame() {
       <div class="z-arch"><div class="dice-stage ${rolling?'rolling':''}" id="dice-stage">${die(last?.a||3,0)}${die(last?.b||1,1)}</div></div>
       <div class="results" aria-live="polite" aria-atomic="true">${last?last.events.map(resultLine).join(''):'<p class="z-caption">Smijt om te beginnen.</p>'}</div>
       <div class="roll-controls">${controls}<div class="under-roll"><button class="z-button z-button--text" id="toggle-manual">${manual?'Smijten op de gsm':'Echte dobbelstenen?'}</button><button class="z-button z-button--text" id="undo-button" ${history.length?'':'disabled'}>↶ Oeps, terug</button></div></div>
-      <div class="status ${game.threeMan?'has-three-man':''}" aria-label="3-man-status">${game.threeMan?avatar(game.threeMan,'three-man'):'<span class="z-avatar" aria-hidden="true">3</span>'}<div class="status__text"><b>${game.threeMan?escape(game.threeMan):'Nog niemand gesjareld'}</b><span>${game.threeMan?(game.multiplier===2?'Dubbel 3-man · telkens twee slokken':'Drinkt mee bij elke drie'):'Wie 2 en 1 smijt, hangt eraan.'}</span></div>${game.threeMan?`<span class="z-chip z-chip--role">×${game.multiplier}</span>`:''}</div>
+      <div class="status ${game.threeMan?'has-three-man':''}" aria-label="3-man-status">${game.threeMan?avatar(game.threeMan,'role'):'<span class="z-avatar" aria-hidden="true">3</span>'}<div class="status__text"><b>${game.threeMan?escape(game.threeMan):'Nog niemand gesjareld'}</b><span>${game.threeMan?(game.multiplier===2?'Dubbel 3-man · telkens twee slokken':'Drinkt mee bij elke drie'):'Wie 2 en 1 smijt, hangt eraan.'}</span></div>${game.threeMan?`<span class="z-chip z-chip--role">×${game.multiplier}</span>`:''}</div>
     </div>
     <aside class="seats-col" aria-label="Spelers"><ol class="seats">${game.players.map(seat).join('')}</ol><div class="seats-edit"><button class="z-button z-button--text" id="edit-crew">Kameroten aanpassen</button><button class="z-button z-button--text" id="new-game">Nieuwe partij</button></div></aside>
   </div></section>`;
@@ -170,8 +169,8 @@ function pietNote(i) {
 }
 function scoreRow(name,i) {
   const s=piet, cur=s.phase!=='done'&&i===P.currentPlayer(s), st=s.stoef.includes(i);
-  const cls=st?' z-score-row--stoef':cur?' z-score-row--current':'';
-  return `<li class="z-score-row${cls}"${cur?' aria-current="true"':''}>${avatar(name,st?'three-man':cur?'current':'')}<span class="z-score-row__text"><span class="z-score-row__name">${escape(name)}</span><span class="z-score-row__note">${escape(pietNote(i))}</span></span>${tally(s.streepjes[i],s.start)}</li>`;
+  const cls=`${cur?' z-score-row--current':''}${st?' z-score-row--role':''}`;
+  return `<li class="z-score-row${cls}"${cur?' aria-current="true"':''}>${avatar(name,cur&&'current',st&&'role')}<span class="z-score-row__text"><span class="z-score-row__name">${escape(name)}</span><span class="z-score-row__note">${escape(pietNote(i))}</span></span>${tally(s.streepjes[i],s.start)}</li>`;
 }
 function pietLines() {
   const s=piet, lines=[], name=i=>s.players[i];

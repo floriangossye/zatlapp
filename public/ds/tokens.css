@@ -57,6 +57,7 @@
   --color-game-felt: var(--primitive-baize-700);
   --color-game-chalk: var(--primitive-cream-100);
   --color-game-felt-shadow: var(--primitive-baize-900);
+  --color-status-danger: var(--primitive-kriek-300);
   /* Bruin café · Dimensions · Value */
   --spacing-2: 2px;
   --spacing-4: 4px;

@@ -14,7 +14,7 @@
 .z-label { font: var(--text-label); }
 .z-caption { font: var(--text-caption); color: var(--color-text-secondary); }
 
-/* ---------- Button · Type=Primary|Secondary|Text × State ---------- */
+/* ---------- Button · Type=Primary|Secondary|Text × State=Default|Hover|Pressed|Focus|Disabled ---------- */
 .z-button {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-8);
   min-height: var(--size-control); padding: var(--spacing-16) var(--spacing-24);
@@ -24,6 +24,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 .z-button:not(:disabled):active { transform: translateY(2px); }
+.z-button--primary:not(:disabled):active { box-shadow: none; transform: translateY(3px); }
+.z-button--secondary:not(:disabled):active { background: var(--color-surface-sunken); }
+.z-button--text:not(:disabled):active { background: var(--color-surface-card); }
 .z-button:disabled { cursor: default; }
 .z-button--primary { background: var(--color-action-primary); color: var(--color-text-on-action); box-shadow: 0 3px 0 var(--color-action-primary-edge); }
 .z-button--primary:not(:disabled):hover { background: var(--color-action-primary-hover); }
@@ -32,55 +35,67 @@
 .z-button--secondary:not(:disabled):hover { background: var(--color-surface-subtle); }
 .z-button--secondary:disabled { border-color: var(--color-border-subtle); color: var(--color-text-disabled); }
 .z-button--text { min-height: var(--size-touch); padding: var(--spacing-8); color: var(--color-text-accent); }
-.z-button--text:not(:disabled):hover { text-decoration: underline; text-underline-offset: 4px; }
+.z-button--text:not(:disabled):hover { background: var(--color-surface-subtle); }
 .z-button--text:disabled { color: var(--color-text-disabled); }
 .z-button--small { min-height: var(--size-touch); padding: var(--spacing-8) var(--spacing-16); font: var(--text-label); }
 .z-button--wide { width: 100%; }
 .z-button__icon { font-size: 1.2em; line-height: 1; }
 
-/* ---------- Avatar · State=Default|Current|Three-man ---------- */
+/* ---------- Avatar · State=Default|Current|Disabled × Tone=Neutral|Role ---------- */
 .z-avatar {
   display: inline-grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px;
   border-radius: var(--radius-full); font: var(--text-label);
   background: var(--color-surface-subtle); color: var(--color-text-secondary);
   border: var(--border-subtle) solid var(--color-border-subtle);
 }
-.z-avatar--current { background: var(--color-action-primary); color: var(--color-text-on-action); border-color: var(--color-action-primary); box-shadow: 0 0 0 2px var(--color-surface-page), 0 0 0 4px var(--color-focus-ring); }
-.z-avatar--three-man { background: var(--color-role-bg); color: var(--color-role-fg); border: var(--border-standard) solid var(--color-role-fg); }
+.z-avatar--current { background: var(--color-action-primary); color: var(--color-text-on-action); border-color: var(--color-action-primary); }
+.z-avatar--role { background: var(--color-role-bg); color: var(--color-role-fg); border-color: var(--color-role-fg); }
+/* Beurt en rol zijn onafhankelijk: een 3-man die aan de beurt is houdt de rolkleur en krijgt een messing ring. */
+.z-avatar--current.z-avatar--role { background: var(--color-role-bg); color: var(--color-role-fg); border-color: var(--color-role-fg); box-shadow: 0 0 0 var(--border-strong) var(--color-border-ornament); }
+.z-avatar--disabled, .z-avatar--disabled.z-avatar--role { background: none; color: var(--color-text-disabled); border: var(--border-subtle) dashed var(--color-border-subtle); box-shadow: none; }
 
-/* ---------- Chip · Tone=Neutral|Active|Role ---------- */
+/* ---------- Chip · Tone=Neutral|Active|Role × State=Default|Disabled ---------- */
 .z-chip { display: inline-flex; align-items: center; padding: var(--spacing-4) var(--spacing-12); border-radius: var(--radius-full); font: var(--text-label); background: var(--color-surface-subtle); color: var(--color-text-secondary); white-space: nowrap; }
 .z-chip--active { background: var(--color-action-primary); color: var(--color-text-on-action); }
 .z-chip--role { background: var(--color-role-bg); color: var(--color-role-fg); }
+.z-chip--disabled { background: none; color: var(--color-text-disabled); box-shadow: inset 0 0 0 var(--border-subtle) var(--color-border-subtle); }
 
-/* ---------- Die · Value=1..6 (static face; 3-man uses the 3D cube in app.css) ---------- */
+/* ---------- Die · Value=1..6 × State=Default|Held|Empty|Disabled (static face; the games use the 3D cube in styles.css) ---------- */
 .z-die { --die-size: 64px; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: var(--spacing-4); width: var(--die-size); height: var(--die-size); padding: calc(var(--die-size) * .19); border-radius: var(--radius-m); background: var(--color-game-die-face); box-shadow: 0 4px 0 var(--color-game-die-edge); }
 .z-die i { border-radius: 50%; }
 .z-die .pip { background: var(--color-game-pip); }
 
 .z-die--held { outline: var(--border-strong) solid var(--color-border-ornament); outline-offset: 3px; }
+/* Nog niet gegooid: een lege plek, geen gedimde zes. */
+.z-die--empty { background: none; box-shadow: none; border: var(--border-standard) dashed var(--color-border-strong); }
+.z-die--empty .pip { background: none; }
+/* Mag niet meer aangeraakt worden: de waarde blijft leesbaar. */
+.z-die--disabled { background: var(--color-surface-subtle); box-shadow: none; }
+.z-die--disabled .pip { background: var(--color-text-secondary); }
 
 /* ---------- Streepje · Type=Verticaal|Plat × State=Krijt|Gewist (chalk on the wooden rim) ---------- */
-.z-streepjes { display: inline-flex; align-items: center; gap: var(--spacing-4); padding: var(--spacing-8) 10px; border-radius: var(--radius-s); background: var(--color-game-wood); }
-.z-streepje { display: block; width: 4px; height: 22px; border-radius: 2px; background: var(--color-game-chalk); transition: opacity .3s; }
+.z-streepjes { display: inline-flex; align-items: center; gap: var(--spacing-4); padding: var(--spacing-8) var(--spacing-12); border-radius: var(--radius-s); background: var(--color-game-wood); }
+.z-streepje { display: block; width: 4px; height: 22px; border-radius: var(--radius-xs); background: var(--color-game-chalk); transition: background-color .3s; }
 .z-streepje--plat { width: 14px; height: 4px; }
-.z-streepje--gewist { opacity: .18; }
+.z-streepje--gewist { background: var(--color-game-wood-top); }
 
 /* ---------- Bak (pietjesbak): hexagonal wooden bak with green felt ---------- */
 .z-bak { position: relative; padding: var(--spacing-12); background: linear-gradient(var(--color-game-wood-top) 0 calc(100% - 6px), var(--color-game-wood) 0); clip-path: polygon(12% 0, 88% 0, 100% 50%, 88% 100%, 12% 100%, 0 50%); }
 .z-bak__felt { position: relative; height: 100%; background: var(--color-game-felt); box-shadow: inset 0 0 0 3px var(--color-game-felt-shadow), inset 0 6px 18px var(--color-game-felt-shadow); clip-path: polygon(11% 0, 89% 0, 100% 50%, 89% 100%, 11% 100%, 0 50%); }
 
-/* ---------- Score row · State=Default|Current|Stoef ---------- */
+/* ---------- Score row · State=Default|Current|Disabled × Tone=Neutral|Role (Role = stoeft) ---------- */
 .z-score-row { display: flex; align-items: center; gap: var(--spacing-12); padding: var(--spacing-8) var(--spacing-12); border-radius: var(--radius-m); border: var(--border-subtle) solid transparent; }
 .z-score-row--current { background: var(--color-surface-card); border-color: var(--color-border-ornament); }
-.z-score-row--stoef { background: var(--color-role-bg); border-color: var(--color-role-bg); }
+.z-score-row--role { background: var(--color-role-bg); border-color: var(--color-role-bg); }
+.z-score-row--current.z-score-row--role { border-color: var(--color-border-ornament); }
 .z-score-row__text { display: grid; gap: var(--spacing-2); min-width: 0; flex: 1; }
 .z-score-row__name { font: var(--text-body-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .z-score-row__note { font: var(--text-caption); color: var(--color-text-secondary); }
-.z-score-row--stoef .z-score-row__note { color: var(--color-role-fg); }
+.z-score-row--role .z-score-row__note { color: var(--color-role-fg); }
+.z-score-row--disabled .z-score-row__name, .z-score-row--disabled .z-score-row__note { color: var(--color-text-disabled); }
 .z-score-row .z-streepjes { flex-shrink: 0; }
 
-/* ---------- Text field · State=Default|Focus|Error ---------- */
+/* ---------- Text field · State=Default|Focus|Error|Disabled × Content=Empty|Filled (Empty = placeholder) ---------- */
 .z-field { display: grid; gap: var(--spacing-8); }
 .z-field__label { font: var(--text-label); color: var(--color-text-primary); }
 .z-field__input {
@@ -89,10 +104,14 @@
   background: var(--color-surface-sunken); color: var(--color-text-primary); font: var(--text-body);
 }
 .z-field__input::placeholder { color: var(--color-text-secondary); opacity: 1; }
-.z-field__input:focus-visible { outline: none; border: var(--border-strong) solid var(--color-focus-ring); }
+/* Ring binnen de rand: geen verspringen tussen states. */
+.z-field__input:focus-visible { border-color: var(--color-focus-ring); outline: var(--border-strong) solid var(--color-focus-ring); outline-offset: calc(var(--border-strong) * -1); }
 .z-field__helper { font: var(--text-caption); color: var(--color-text-secondary); margin: 0; }
-.z-field--error .z-field__input { border: var(--border-strong) solid var(--color-role-fg); }
-.z-field--error .z-field__helper { color: var(--color-role-fg); }
+.z-field--error .z-field__input { border-color: var(--color-status-danger); outline: var(--border-strong) solid var(--color-status-danger); outline-offset: calc(var(--border-strong) * -1); }
+.z-field--error .z-field__helper { color: var(--color-status-danger); }
+.z-field__input:disabled { background: var(--color-surface-card); border-color: var(--color-border-subtle); color: var(--color-text-disabled); cursor: default; }
+.z-field__input:disabled::placeholder { color: var(--color-text-disabled); }
+.z-field:has(.z-field__input:disabled) .z-field__label, .z-field:has(.z-field__input:disabled) .z-field__helper { color: var(--color-text-disabled); }
 .z-field__helper:empty { display: none; }
 select.z-field__input { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--color-text-accent) 50%), linear-gradient(-45deg, transparent 50%, var(--color-text-accent) 50%); background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: var(--spacing-48); }
 
@@ -100,17 +119,18 @@ select.z-field__input { appearance: none; background-image: linear-gradient(45de
 .z-result { display: flex; align-items: center; gap: var(--spacing-12); padding: var(--spacing-8) var(--spacing-12); border-radius: var(--radius-m); background: var(--color-surface-card); border: var(--border-subtle) solid var(--color-border-subtle); text-align: left; }
 .z-result__badge { display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: var(--radius-full); border: var(--border-subtle) solid var(--color-border-ornament); color: var(--color-text-accent); font: var(--text-label); }
 .z-result__text { margin: 0; font: var(--text-body); overflow-wrap: anywhere; }
-.z-result--role { background: var(--color-role-bg); border-color: var(--color-role-bg); color: var(--color-role-fg); }
+.z-result--role { background: var(--color-role-bg); border-color: transparent; color: var(--color-role-fg); }
 .z-result--role .z-result__badge { border-color: var(--color-role-fg); color: var(--color-role-fg); }
 
-/* ---------- Player row · State=Default|Current|Three-man ---------- */
+/* ---------- Player row · State=Default|Current|Disabled × Tone=Neutral|Role (Role = 3-man) ---------- */
 .z-player-row { display: flex; align-items: center; gap: var(--spacing-12); padding: var(--spacing-8) var(--spacing-12); border-radius: var(--radius-m); border: var(--border-subtle) solid transparent; }
 .z-player-row--current { background: var(--color-surface-card); border-color: var(--color-border-ornament); }
 .z-player-row__text { display: grid; gap: var(--spacing-2); min-width: 0; flex: 1; }
 .z-player-row__name { font: var(--text-body-strong); overflow-wrap: anywhere; }
 .z-player-row__note { font: var(--text-caption); color: var(--color-text-secondary); }
 .z-player-row__note:empty { display: none; }
-.z-player-row--three-man .z-player-row__note { color: var(--color-role-fg); }
+.z-player-row--role .z-player-row__note { color: var(--color-role-fg); }
+.z-player-row--disabled .z-player-row__name, .z-player-row--disabled .z-player-row__note { color: var(--color-text-disabled); }
 
 /* ---------- Ornaments ---------- */
 .z-divider { display: flex; align-items: center; width: 100%; height: 26px; color: var(--color-border-ornament); }
