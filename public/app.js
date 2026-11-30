@@ -20,15 +20,15 @@ const initials = name => escape(/^Speler (\d+)$/.exec(name)?.[1] || name.trim().
 function avatar(name, state='') {return `<span class="z-avatar${state?` z-avatar--${state}`:''}" aria-hidden="true">${initials(name)}</span>`;}
 const pips = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const games = () => [
-  {id:'play-three', title:'3-man', meta:'Dobbelspel · 2 à 16 man', chip:game?'Verder doen':'Speelbaar', tone:'active', art:'3-man', feature:true},
-  {title:'Pietjesbak', meta:'Drie dobbelstenen in de bak', chip:'Komt er seffens aan', art:'Pietjesbak'},
-  {title:'Zatkaart', meta:'Kaartjes met ulder namen op', chip:'Komt er seffens aan', art:'Zatkaart'},
+  {id:'play-three', title:'3-man', meta:'3-10 spelers · Dorstig zijn!', chip:game?'Verder spelen':'', tone:'active', art:'3-man', feature:true},
+  {title:'Pietjesbak', meta:'3-6 spelers · Opt gemak dobbelen!', chip:'Binnenkort beschikbaar', art:'Pietjesbak'},
+  {title:'\'t Voil halfuurken', meta:'4-20 spelers · Genant vettig!', chip:'Binnenkort beschikbaar', art:'Voil halfuurken'},
 ];
 function gameCard(g) {
-  return `<li><button class="z-game-card${g.feature?' z-game-card--feature':''}" ${g.id?`id="${g.id}"`:'disabled'}><span class="z-game-card__art">${gameArt[g.art]}</span><span class="z-game-card__body"><span class="z-game-card__title">${g.title}</span><span class="z-game-card__meta">${g.meta}</span><span class="z-chip${g.tone?` z-chip--${g.tone}`:''}">${g.chip}</span></span><span class="z-game-card__go" aria-hidden="true">›</span></button></li>`;
+  return `<li><button class="z-game-card${g.feature?' z-game-card--feature':''}" ${g.id?`id="${g.id}"`:'disabled'}><span class="z-game-card__art">${gameArt[g.art]}</span><span class="z-game-card__body"><span class="z-game-card__title">${g.title}</span><span class="z-game-card__meta">${g.meta}</span>${g.chip?`<span class="z-chip${g.tone?` z-chip--${g.tone}`:''}">${g.chip}</span>`:''}</span><span class="z-game-card__go" aria-hidden="true">›</span></button></li>`;
 }
 function renderHub() {
-  $('#app').innerHTML = `<section class="hub"><h1 class="z-display">Allei, wa spelen we vanaavend?</h1><section aria-labelledby="games-title"><h2 class="sr-only" id="games-title">Spellen</h2><ul class="games">${games().map(gameCard).join('')}</ul></section></section>`;
+  $('#app').innerHTML = `<section class="hub"><h1 class="z-display">Wat spelen we vanavond?</h1><section aria-labelledby="games-title"><h2 class="sr-only" id="games-title">Spellen</h2><ul class="games">${games().map(gameCard).join('')}</ul></section></section>`;
   $('#play-three').onclick = () => { if(players.length < 2)openCrew(); else startGame(); };
 }
 function startGame() {if(!game)game=freshGame(players);screen='game';render();save();window.scrollTo({top:0,behavior:'smooth'});}
@@ -62,7 +62,7 @@ function renderGame() {
       <div class="roll-controls">${controls}<div class="under-roll"><button class="z-button z-button--text" id="toggle-manual">${manual?'Smijten op de gsm':'Echte dobbelstenen?'}</button><button class="z-button z-button--text" id="undo-button" ${history.length?'':'disabled'}>↶ Oeps, terug</button></div></div>
       <div class="status ${game.threeMan?'has-three-man':''}" aria-label="3-man-status">${game.threeMan?avatar(game.threeMan,'three-man'):'<span class="z-avatar" aria-hidden="true">3</span>'}<div class="status__text"><b>${game.threeMan?escape(game.threeMan):'Nog niemand gesjareld'}</b><span>${game.threeMan?(game.multiplier===2?'Dubbel 3-man · telkens twee slokken':'Drinkt mee bij elke drie'):'Wie 2 en 1 smijt, hangt eraan.'}</span></div>${game.threeMan?`<span class="z-chip z-chip--role">×${game.multiplier}</span>`:''}</div>
     </div>
-    <aside class="seats-col" aria-label="Spelers"><ol class="seats">${game.players.map(seat).join('')}</ol><div class="seats-edit"><button class="z-button z-button--text" id="edit-crew">Bende aanpassen</button><button class="z-button z-button--text" id="new-game">Nieuwe partij</button></div></aside>
+    <aside class="seats-col" aria-label="Spelers"><ol class="seats">${game.players.map(seat).join('')}</ol><div class="seats-edit"><button class="z-button z-button--text" id="edit-crew">Kameroten aanpassen</button><button class="z-button z-button--text" id="new-game">Nieuwe partij</button></div></aside>
   </div></section>`;
   $('#back-hub').onclick=()=>{if(!rolling){screen='hub';render();}};
   $('#show-rules').onclick=()=>$('#rules-dialog').showModal();
@@ -92,8 +92,10 @@ async function doRoll(a,b) {
   game=resolveRoll(game,a,b);
   rolling=false;
   save();
-  if(screen==='game')renderGame();
+  if(screen==='game'){renderGame();keepOrdersInView();}
 }
+// After a roll, make sure the orders and the roll button are on screen (short phone viewports).
+function keepOrdersInView(){const el=$('.roll-controls');if(!el)return;const r=el.getBoundingClientRect();if(r.bottom>window.innerHeight)el.scrollIntoView({block:'end',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
 function render() {$('#crew-count').textContent=players.length;screen==='game'?renderGame():renderHub();}
 function openCrew() {if(rolling)return;renderPlayers();$('#crew-dialog').showModal();}
 function renderPlayers() {
@@ -101,7 +103,7 @@ function renderPlayers() {
   $('#player-count').innerHTML = Array.from({length:15}, (_,i) => `<option value="${i+2}" ${i+2===count?'selected':''}>${i+2} spelers</option>`).join('');
   $('#player-list').innerHTML=players.map((p,i)=>`<li class="z-player-row">${avatar(p)}<span class="z-player-row__text"><span class="z-player-row__name">${escape(p)}</span></span><span class="player-actions"><button class="z-button z-button--text" data-up="${i}" aria-label="${escape(p)} eerder aan de beurt" ${i===0?'disabled':''}>↑</button><button class="z-button z-button--text" data-remove="${i}" aria-label="${escape(p)} verwijderen">✕</button></span></li>`).join('') || '<li class="z-caption">Nog geen namen.</li>';
   $('#roster-warning').textContent=game?'Spelers wijzigen start een nieuwe partij.':'';
-  $('#crew-done').textContent=players.length<2?'Nog minstens 2 man nodig':'Deze bende is compleet';
+  $('#crew-done').textContent=players.length<2?'Nog minstens 2 man nodig':'De kameroten zijn compleet';
   $('#crew-done').disabled=players.length<2;
   $('#crew-count').textContent=players.length;
 }

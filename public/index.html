@@ -2,7 +2,7 @@
 <html lang="nl-BE">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#21150e"><meta name="description" content="Allei, wa spelen we vanaavend? Oude cafégames, digitaal aan tafel.">
+<meta name="theme-color" content="#21150e"><meta name="description" content="Wat spelen we vanavond? Oude cafégames, digitaal aan tafel.">
 <title>Zatlapp · wat spelen we vanavond?</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,7 +12,7 @@
 <body class="z-app">
 <header class="header">
   <a class="brand" href="#" aria-label="Zatlapp, naar de spellen">Zatlapp<span aria-hidden="true">.</span></a>
-  <button class="z-button z-button--secondary z-button--small" id="crew-nav">De bende <span class="z-chip z-chip--active" id="crew-count">0</span></button>
+  <button class="z-button z-button--secondary z-button--small" id="crew-nav">De kameroten <span class="z-chip z-chip--active" id="crew-count">0</span></button>
 </header>
 <div class="z-divider header-divider" aria-hidden="true"><svg viewBox="96 0 128 26"><use href="/ds/ornaments.svg#whip" width="320" height="26"/></svg></div>
 <main id="app"></main>
@@ -22,7 +22,7 @@
   <form id="quick-start" class="quick-start z-field">
     <label class="z-field__label" for="player-count">Aantal spelers</label>
     <select class="z-field__input" id="player-count" name="players" required></select>
-    <button class="z-button z-button--primary z-button--wide" type="submit">Doen!</button>
+    <button class="z-button z-button--primary z-button--wide" type="submit">Spelen!</button>
   </form>
   <details class="named-players"><summary>Namen toevoegen</summary>
     <form id="add-player" class="add-player z-field">
@@ -32,7 +32,7 @@
     </form>
     <ol id="player-list" class="player-list"></ol>
     <p id="roster-warning" class="z-caption"></p>
-    <button class="z-button z-button--primary z-button--wide" id="crew-done">Deze bende is compleet</button>
+    <button class="z-button z-button--primary z-button--wide" id="crew-done">De kameroten zijn compleet</button>
   </details>
 </dialog>
 
@@ -48,7 +48,7 @@
 </dialog>
 
 <dialog id="reset-dialog" aria-labelledby="reset-title">
-  <h2 class="z-h2" id="reset-title">Nieuwe partij?</h2><p>Worpen en 3-man worden gewist. De bende blijft.</p>
+  <h2 class="z-h2" id="reset-title">Nieuwe partij?</h2><p>Worpen en 3-man worden gewist. De kameroten blijven.</p>
   <div class="dialog-actions"><button class="z-button z-button--secondary" id="cancel-reset">Annuleren</button><button class="z-button z-button--primary" id="confirm-reset">Nieuwe partij</button></div>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div><script type="module" src="/app.js"></script>
