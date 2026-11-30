@@ -112,6 +112,7 @@ function render() {$('#crew-count').textContent=players.length;screen==='game'?r
 // ---------- Spelregels (alleen lezen) ----------
 // Each rules page has its own address (#spelregels/<id>), so the phone's back button and shared links work.
 let rulesId = null, rulesFromHub = false;
+// Note: `history` in this module is the 3-man undo stack; use window.history for navigation.
 const ruleStep = (s, i) => `<li class="z-rule-step"><span class="z-rule-step__number" aria-hidden="true">${i+1}</span><div class="z-rule-step__text">${s.titel?`<b class="z-rule-step__title">${s.titel}</b>`:''}<p class="z-rule-step__body">${s.tekst}</p></div></li>`;
 const cardRule = c => `<li class="z-card-rule"><span class="z-card-rule__card" aria-hidden="true">${c.kaart}</span><div class="z-card-rule__text"><b class="z-card-rule__name"><span class="sr-only">${c.kaart}: </span>${c.naam}</b><p class="z-card-rule__order">${c.opdracht}</p></div></li>`;
 function renderRules() {
@@ -128,8 +129,8 @@ function renderRules() {
   $('#rules-back').onclick = closeRules;
 }
 function closeRules() {
-  if (rulesFromHub) history.back();
-  else { history.replaceState(null, '', location.pathname + location.search); screen = 'hub'; render(); }
+  if (rulesFromHub) window.history.back();
+  else { window.history.replaceState(null, '', location.pathname + location.search); screen = 'hub'; render(); }
 }
 function routeFromHash(fromHub = false) {
   const m = /^#spelregels\/([a-z0-9-]+)$/.exec(location.hash);
@@ -175,7 +176,7 @@ $('#quick-start').onsubmit=e=>{
 };
 $('#crew-done').onclick=()=>{$('#crew-dialog').close();startChosen();};
 $('#crew-nav').onclick=openCrew;
-$('.brand').onclick=e=>{e.preventDefault();if(!rolling){if(location.hash)history.replaceState(null,'',location.pathname+location.search);rulesFromHub=false;screen='hub';render();}};
+$('.brand').onclick=e=>{e.preventDefault();if(!rolling){if(location.hash)window.history.replaceState(null,'',location.pathname+location.search);rulesFromHub=false;screen='hub';render();}};
 $('#cancel-reset').onclick=()=>$('#reset-dialog').close();
 $('#confirm-reset').onclick=()=>{if(rolling)return;if(screen==='piet'){piet=P.freshPietjesbak(players);pietHistory=[];}else{game=freshGame(players);history=[];}save();$('#reset-dialog').close();render();};
 for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',e=>{if(e.target===dialog){const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close();}});
