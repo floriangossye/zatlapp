@@ -2,9 +2,10 @@ import {animateDice} from './dice.js';
 import {gameArt} from './ds/game-art.js';
 import {freshGame, resolveRoll, randomDie, playersFromCount, threeManRoleEvent, MIN_PLAYERS, MAX_PLAYERS} from './game.js';
 import * as P from './pietjesbak.js';
+import {spelregels, metaLine, findSpelregel} from './spelregels.js';
 const $ = s => document.querySelector(s);
 const KEY = 'zatlapp.v1';
-let players = [], game = null, history = [], screen = 'hub', manual = false, rolling = false;
+let players = [], game = null, undoStack = [], screen = 'hub', manual = false, rolling = false;
 let piet = null, pietHistory = [], crewTarget = 'three';
 try {
   const saved = JSON.parse(localStorage.getItem(KEY));
@@ -30,13 +31,18 @@ const games = () => [
 function gameCard(g) {
   return `<li><button class="z-game-card${g.feature?' z-game-card--feature':''}" ${g.id?`id="${g.id}"`:'disabled'}><span class="z-game-card__art">${gameArt[g.art]}</span><span class="z-game-card__body"><span class="z-game-card__title">${g.title}</span><span class="z-game-card__meta">${g.meta}</span>${g.chip?`<span class="z-chip${g.tone?` z-chip--${g.tone}`:''}">${g.chip}</span>`:''}</span><span class="z-game-card__go" aria-hidden="true">›</span></button></li>`;
 }
+function rulesRow(r) {
+  return `<li><a class="z-rules-row" href="#spelregels/${r.id}"><span class="z-rules-row__text"><span class="z-rules-row__title">${r.titel}</span><span class="z-rules-row__meta">${metaLine(r)}</span></span><span class="z-rules-row__go">Lezen <span aria-hidden="true">›</span></span></a></li>`;
+}
 function renderHub() {
-  $('#app').innerHTML = `<section class="hub"><h1 class="z-display">Wat spelen we vanavond?</h1><section aria-labelledby="games-title"><h2 class="sr-only" id="games-title">Spellen</h2><ul class="games">${games().map(gameCard).join('')}</ul></section></section>`;
+  $('#app').innerHTML = `<section class="hub"><h1 class="z-display">Wat spelen we vanavond?</h1><div class="hub-lists"><section aria-labelledby="games-title"><h2 class="sr-only" id="games-title">Spellen</h2><ul class="games">${games().map(gameCard).join('')}</ul></section>
+  <div class="z-divider rules-divider" aria-hidden="true"><svg viewBox="96 0 128 26"><use href="/ds/ornaments.svg#whip" width="320" height="26"/></svg></div>
+  <section class="rules-section" aria-labelledby="rules-index-title"><div class="rules-section__head">${gameArt['Zatkaart']}<div><h2 class="z-h2" id="rules-index-title">Spelregels</h2><p class="z-caption">Kaartspelletjes met een gewoon boek kaarten. Om te lezen, niet om in de app te spelen.</p></div></div><ul class="rules-index">${spelregels.map(rulesRow).join('')}</ul></section></div></section>`;
   $('#play-three').onclick = () => { crewTarget='three'; if(players.length < MIN_PLAYERS)openCrew(); else startGame(); };
   $('#play-piet').onclick = () => { crewTarget='piet'; if(players.length < MIN_PLAYERS)openCrew(); else startPiet(); };
 }
 function startChosen() {crewTarget==='piet'?startPiet():startGame();}
-function startGame() {if(!game)game=freshGame(players);if(screen!=='game')manual=false;screen='game';render();save();window.scrollTo({top:0,behavior:'smooth'});}
+function startGame() {if(!game)game=freshGame(players);if(screen!=='game')manual=false;screen='game';pushHash('#3-man');render();save();window.scrollTo({top:0,behavior:'smooth'});}
 function die(value, index, extra='') {
   const faces = [1,2,3,4,5,6].map(face => `<div class="die-face die-face--${face}" aria-hidden="true">${Array.from({length:9},(_,i)=>`<i class="${pips[face].includes(i)?'pip':''}"></i>`).join('')}</div>`).join('');
   return `<div class="die-wrap${extra}"><span class="die-ground" aria-hidden="true"></span><span class="die-impact" aria-hidden="true"></span><div class="die die--${index} face-up-${value}" data-value="${value}" role="img" aria-label="${value} ogen"><div class="die-cube">${faces}</div></div></div>`;
@@ -63,17 +69,17 @@ function renderGame() {
       <p class="turn"><span class="z-caption">${last?'Aan de beurt':'Wie smijt eerst?'}</span><span class="z-h1">${escape(current)}</span></p>
       <div class="z-arch"><div class="dice-stage ${rolling?'rolling':''}" id="dice-stage">${die(last?.a||3,0)}${die(last?.b||1,1)}</div></div>
       <div class="results" aria-live="polite" aria-atomic="true">${last?last.events.map(resultLine).join(''):'<p class="z-caption">Smijt om te beginnen.</p>'}</div>
-      <div class="roll-controls">${controls}<div class="under-roll"><button class="z-button z-button--text" id="toggle-manual">${manual?'Smijten op de gsm':'Echte dobbelstenen?'}</button><button class="z-button z-button--text" id="undo-button" ${history.length?'':'disabled'}>↶ Oeps, terug</button></div></div>
+      <div class="roll-controls">${controls}<div class="under-roll"><button class="z-button z-button--text" id="toggle-manual">${manual?'Smijten op de gsm':'Echte dobbelstenen?'}</button><button class="z-button z-button--text" id="undo-button" ${undoStack.length?'':'disabled'}>↶ Oeps, terug</button></div></div>
       <div class="status ${game.threeMan?'has-three-man':''}" aria-label="3-man-status">${game.threeMan?avatar(game.threeMan,'role'):'<span class="z-avatar" aria-hidden="true">3</span>'}<div class="status__text"><b>${game.threeMan?escape(game.threeMan):'Nog niemand gesjareld'}</b><span>${game.threeMan?(game.multiplier===2?'Dubbel 3-man · telkens twee slokken':'Drinkt mee bij elke drie'):'Wie 2 en 1 smijt, hangt eraan.'}</span></div>${game.threeMan?`<span class="z-chip z-chip--role">×${game.multiplier}</span>`:''}</div>
     </div>
     <aside class="seats-col" aria-label="Spelers"><ol class="seats">${game.players.map(seat).join('')}</ol><div class="seats-edit"><button class="z-button z-button--text" id="edit-crew">Kameroten aanpassen</button><button class="z-button z-button--text" id="new-game">Nieuwe partij</button></div></aside>
   </div></section>`;
-  $('#back-hub').onclick=()=>{if(!rolling){screen='hub';render();}};
+  $('#back-hub').onclick=goHub;
   $('#show-rules').onclick=()=>$('#rules-dialog').showModal();
   $('#edit-crew').onclick=openCrew;
   $('#new-game').onclick=openReset;
   $('#toggle-manual').onclick=()=>{if(rolling)return;manual=!manual;renderGame();};
-  $('#undo-button').onclick=()=>{if(!rolling&&history.length){game=history.pop();save();renderGame();}};
+  $('#undo-button').onclick=()=>{if(!rolling&&undoStack.length){game=undoStack.pop();save();renderGame();}};
   if(manual)$('#manual-form').onsubmit=e=>{e.preventDefault();doRoll(Number($('#die-a').value),Number($('#die-b').value));};
   else $('#roll-button').onclick=()=>doRoll(randomDie(),randomDie());
 }
@@ -91,8 +97,8 @@ async function doRoll(a,b) {
   } catch {
     // A presentation failure must never lose a roll or leave the controls locked.
   }
-  history.push(structuredClone(game));
-  if(history.length>50)history.shift();
+  undoStack.push(structuredClone(game));
+  if(undoStack.length>50)undoStack.shift();
   game=resolveRoll(game,a,b);
   rolling=false;
   save();
@@ -100,7 +106,55 @@ async function doRoll(a,b) {
 }
 // After a roll, make sure the orders and the roll button are on screen (short phone viewports).
 function keepOrdersInView(){const el=$('.roll-controls');if(!el)return;const r=el.getBoundingClientRect();if(r.bottom>window.innerHeight)el.scrollIntoView({block:'end',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
-function render() {$('#crew-count').textContent=players.length;screen==='game'?renderGame():screen==='piet'?renderPiet():renderHub();}
+function render() {$('#crew-count').textContent=players.length;screen==='game'?renderGame():screen==='piet'?renderPiet():screen==='rules'?renderRules():renderHub();}
+
+// ---------- Spelregels (alleen lezen) ----------
+let rulesId = null;
+const ruleStep = (s, i) => `<li class="z-rule-step"><span class="z-rule-step__number" aria-hidden="true">${i+1}</span><div class="z-rule-step__text">${s.titel?`<b class="z-rule-step__title">${s.titel}</b>`:''}<p class="z-rule-step__body">${s.tekst}</p></div></li>`;
+const cardRule = c => `<li class="z-card-rule"><span class="z-card-rule__card" aria-hidden="true">${c.kaart}</span><div class="z-card-rule__text"><b class="z-card-rule__name"><span class="sr-only">${c.kaart}: </span>${c.naam}</b><p class="z-card-rule__order">${c.opdracht}</p></div></li>`;
+function renderRules() {
+  const r = findSpelregel(rulesId);
+  if (!r) { screen = 'hub'; renderHub(); return; }
+  $('#app').innerHTML = `<article class="rules-page" aria-labelledby="rules-page-title">
+  <nav class="rules-nav"><button class="z-button z-button--text" id="rules-back">‹ Spellen</button></nav>
+  <header class="rules-hero"><p class="z-label rules-eyebrow">Spelregels · kaartspel</p><h1 class="z-h1" id="rules-page-title" tabindex="-1">${r.titel}</h1><p class="rules-intro">${r.intro}</p>
+  <ul class="rules-meta" aria-label="Kort"><li class="z-chip">${r.spelers}</li><li class="z-chip">${r.duur}</li><li class="z-chip">${r.zwaarte}</li></ul></header>
+  <section class="rules-needs" aria-labelledby="needs-title"><h2 class="z-label" id="needs-title">Wat heb je nodig</h2><p>${r.nodig}</p></section>
+  ${r.delen.map((d, i) => `<section class="rules-part" aria-labelledby="part-${i}"><div class="rules-part__head"><h2 class="z-h3" id="part-${i}">${d.titel}</h2>${d.intro?`<p>${d.intro}</p>`:''}</div><ol class="rules-steps">${d.stappen.map(ruleStep).join('')}</ol></section>`).join('')}
+  ${r.kaarten?`<section class="rules-part" aria-labelledby="cards-title"><div class="rules-part__head"><h2 class="z-h3" id="cards-title">${r.kaarten.titel}</h2></div><ul class="rules-cards">${r.kaarten.rijen.map(cardRule).join('')}</ul></section>`:''}
+  </article>`;
+  $('#rules-back').onclick = goHub;
+}
+// ---------- Navigation ----------
+// Every screen but the hub has its own address: #3-man, #pietjesbak, #spelregels/<id>.
+// The phone's back button then returns to the hub instead of leaving the site, and links can be shared.
+let navPushed = false; // true when the current screen was opened from the hub, so "back" can pop it
+const clearHash = () => { if (location.hash) window.history.replaceState(null, '', location.pathname + location.search); navPushed = false; };
+function pushHash(hash) {
+  if (location.hash === hash) return;
+  if (location.hash) window.history.replaceState(null, '', hash);
+  else { window.history.pushState(null, '', hash); navPushed = true; }
+}
+function goHub() {
+  if (rolling) return;
+  if (navPushed && location.hash) { window.history.back(); return; } // the hashchange shows the hub
+  clearHash(); screen = 'hub'; render();
+}
+function routeFromHash(initial = false) {
+  const hash = location.hash, rules = /^#spelregels\/([a-z0-9-]+)$/.exec(hash);
+  if (rolling) { // a roll is in flight: stay on the game, put its address back
+    const own = screen === 'game' ? '#3-man' : screen === 'piet' ? '#pietjesbak' : '';
+    if (own && hash !== own) window.history.pushState(null, '', own);
+    return;
+  }
+  const fromHub = screen === 'hub';
+  if (rules && findSpelregel(rules[1])) { rulesId = rules[1]; screen = 'rules'; render(); window.scrollTo({top:0}); $('#rules-page-title')?.focus?.(); }
+  else if (hash === '#3-man' && players.length >= MIN_PLAYERS) { if (screen !== 'game') startGame(); }
+  else if (hash === '#pietjesbak' && players.length >= MIN_PLAYERS) { if (screen !== 'piet') startPiet(); }
+  else { if (hash) clearHash(); if (screen !== 'hub') { screen = 'hub'; render(); } }
+  navPushed = !initial && !!location.hash && (fromHub || navPushed); // a direct link has no hub entry to go back to
+}
+window.addEventListener('hashchange', () => routeFromHash());
 function openReset(){$('#reset-text').textContent=screen==='piet'?'Alle streepjes staan terug op 9. De kameroten blijven.':'Worpen en 3-man worden gewist. De kameroten blijven.';$('#reset-dialog').showModal();}
 function openCrew() {if(rolling)return;renderPlayers();$('#crew-dialog').showModal();}
 function renderPlayers() {
@@ -112,7 +166,7 @@ function renderPlayers() {
   $('#crew-done').disabled=players.length<MIN_PLAYERS;
   $('#crew-count').textContent=players.length;
 }
-function rosterChanged() {game=null;history=[];piet=null;pietHistory=[];save();renderPlayers();if(screen!=='hub')screen='hub';render();}
+function rosterChanged() {game=null;undoStack=[];piet=null;pietHistory=[];save();renderPlayers();if(screen!=='hub'){clearHash();screen='hub';}render();}
 const fieldError=msg=>{$('#player-error').textContent=msg;$('#add-player').classList.add('z-field--error');$('#player-name').setAttribute('aria-invalid','true');};
 $('#add-player').onsubmit=e=>{
   e.preventDefault();const input=$('#player-name'), name=input.value.trim().replace(/\s+/g,' ');$('#player-error').textContent='';$('#add-player').classList.remove('z-field--error');$('#player-name').removeAttribute('aria-invalid');
@@ -136,9 +190,9 @@ $('#quick-start').onsubmit=e=>{
 };
 $('#crew-done').onclick=()=>{$('#crew-dialog').close();startChosen();};
 $('#crew-nav').onclick=openCrew;
-$('.brand').onclick=e=>{e.preventDefault();if(!rolling){screen='hub';render();}};
+$('.brand').onclick=e=>{e.preventDefault();if(!rolling){clearHash();screen='hub';render();}};
 $('#cancel-reset').onclick=()=>$('#reset-dialog').close();
-$('#confirm-reset').onclick=()=>{if(rolling)return;if(screen==='piet'){piet=P.freshPietjesbak(players);pietHistory=[];}else{game=freshGame(players);history=[];}save();$('#reset-dialog').close();render();};
+$('#confirm-reset').onclick=()=>{if(rolling)return;if(screen==='piet'){piet=P.freshPietjesbak(players);pietHistory=[];}else{game=freshGame(players);undoStack=[];}save();$('#reset-dialog').close();render();};
 for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',e=>{if(e.target===dialog){const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close();}});
 
 // ---------- Pietjesbak ----------
@@ -146,7 +200,7 @@ const PIET_TOO_MANY = 6;
 function startPiet() {
   if(players.length>PIET_TOO_MANY)toast(`Pietjesbak is op zijn best met 3 tot ${PIET_TOO_MANY}, maar allez, iedereen doet mee.`);
   if(!piet)piet=P.freshPietjesbak(players);
-  screen='piet';manual=false;render();save();window.scrollTo({top:0,behavior:'smooth'});
+  screen='piet';manual=false;pushHash('#pietjesbak');render();save();window.scrollTo({top:0,behavior:'smooth'});
 }
 function tally(count, start) {
   const groups=Math.max(Math.ceil(start/3),Math.ceil(count/3));
@@ -230,7 +284,7 @@ function renderPiet() {
     </div>
     <aside class="seats-col" aria-label="Streepjes"><ol class="score-board">${s.players.map(scoreRow).join('')}</ol><div class="seats-edit"><button class="z-button z-button--text" id="edit-crew">Kameroten aanpassen</button><button class="z-button z-button--text" id="new-game">Nieuwe partij</button></div></aside>
   </div></section>`;
-  $('#back-hub').onclick=()=>{if(!rolling){screen='hub';render();}};
+  $('#back-hub').onclick=goHub;
   $('#show-rules').onclick=()=>$('#piet-rules-dialog').showModal();
   $('#edit-crew').onclick=openCrew;
   $('#new-game').onclick=openReset;
@@ -269,3 +323,4 @@ async function pietRoll(values) {
   pietStep(()=>barrage?P.barrageRoll(piet,values[0]):P.roll(piet,values));
 }
 render();
+routeFromHash(true);
