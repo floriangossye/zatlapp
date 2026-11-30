@@ -1,0 +1,42 @@
+/* Gallery-only styles. Swatch classes are generated from tokens.css. */
+.g{max-width:1100px;margin:0 auto;padding:var(--spacing-32) var(--spacing-16) var(--spacing-64)}
+.g section{border-top:var(--border-subtle) solid var(--color-border-subtle);padding:var(--spacing-32) 0;display:grid;gap:var(--spacing-16)}
+.g p.lede{color:var(--color-text-secondary);max-width:62ch;margin:var(--spacing-8) 0 var(--spacing-24)}
+.g .row{display:flex;flex-wrap:wrap;gap:var(--spacing-16);align-items:center}
+.g .stack{display:grid;gap:var(--spacing-8);max-width:360px}
+.g .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--spacing-16)}
+.g .sw{display:grid;gap:var(--spacing-4);font:var(--text-caption);color:var(--color-text-secondary)}
+.g .sw b{font:var(--text-label);color:var(--color-text-primary);overflow-wrap:anywhere}
+.g .chip-swatch{height:56px;border-radius:var(--radius-s);border:var(--border-subtle) solid var(--color-border-subtle)}
+.g .type-row{display:grid;grid-template-columns:180px minmax(0,1fr);gap:var(--spacing-16);align-items:baseline}
+@media(max-width:600px){.g .type-row{grid-template-columns:1fr}}
+.g .demo-table{display:flex;justify-content:center;align-items:center;gap:var(--spacing-32);height:150px;max-width:360px}
+.g .demo-table .z-die:first-child{transform:rotate(5deg)}.g .demo-table .z-die:last-child{transform:rotate(-7deg)}
+.g h2{margin-bottom:var(--spacing-4)}
+.s-color-surface-page{background:var(--color-surface-page)}
+.s-color-surface-page{background:var(--color-surface-page)}
+.s-color-surface-card{background:var(--color-surface-card)}
+.s-color-surface-subtle{background:var(--color-surface-subtle)}
+.s-color-surface-sunken{background:var(--color-surface-sunken)}
+.s-color-surface-feature{background:var(--color-surface-feature)}
+.s-color-text-primary{background:var(--color-text-primary)}
+.s-color-text-secondary{background:var(--color-text-secondary)}
+.s-color-text-on-feature{background:var(--color-text-on-feature)}
+.s-color-text-accent{background:var(--color-text-accent)}
+.s-color-text-on-action{background:var(--color-text-on-action)}
+.s-color-text-role{background:var(--color-text-role)}
+.s-color-text-disabled{background:var(--color-text-disabled)}
+.s-color-action-primary{background:var(--color-action-primary)}
+.s-color-action-primary-hover{background:var(--color-action-primary-hover)}
+.s-color-action-primary-edge{background:var(--color-action-primary-edge)}
+.s-color-action-disabled{background:var(--color-action-disabled)}
+.s-color-border-subtle{background:var(--color-border-subtle)}
+.s-color-border-strong{background:var(--color-border-strong)}
+.s-color-border-ornament{background:var(--color-border-ornament)}
+.s-color-focus-ring{background:var(--color-focus-ring)}
+.s-color-role-bg{background:var(--color-role-bg)}
+.s-color-role-fg{background:var(--color-role-fg)}
+.s-color-game-die-face{background:var(--color-game-die-face)}
+.s-color-game-die-edge{background:var(--color-game-die-edge)}
+.s-color-game-pip{background:var(--color-game-pip)}
+.s-color-game-table{background:var(--color-game-table)}
