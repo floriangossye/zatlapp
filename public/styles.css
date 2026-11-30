@@ -78,6 +78,27 @@ main{max-width:1100px;margin:0 auto;padding:var(--spacing-16) var(--spacing-16) 
   .seats .z-player-row--current{background:var(--color-surface-card);border-color:var(--color-border-ornament)}
 }
 
+/* Pietjesbak: three dice on the felt, streepjes board */
+.die--2{transform:translateZ(calc(-1 * var(--die-half))) rotateZ(3deg)}
+.piet-screen .z-bak{height:176px;margin-top:var(--spacing-4)}
+.piet-stage{--die-size:56px;--throw-height:28px;height:100%;gap:var(--spacing-16)}
+.piet-stage .die-wrap{border-radius:var(--radius-m);transition:transform .15s}
+.piet-stage .die-wrap.is-held{transform:translateY(calc(-1 * var(--spacing-4)))}
+.piet-stage .die-wrap.is-held .die-face{outline:var(--border-strong) solid var(--color-border-ornament);outline-offset:3px}
+.piet-stage .die-wrap.is-idle .die{opacity:.35}
+.piet-stage .die-wrap[role=button]{cursor:pointer}
+.piet-stage .die-ground{display:none}
+.hold-hint{text-align:center;margin:var(--spacing-8) 0 0;min-height:18px}
+.piet-screen .results{margin-top:var(--spacing-8)}
+.piet-secondary{display:grid;gap:var(--spacing-8);margin-top:var(--spacing-8)}
+.piet-secondary:empty{display:none}
+.manual-inputs--3{grid-template-columns:repeat(3,1fr)}
+.manual-inputs--1{grid-template-columns:1fr}
+.score-board{display:grid;gap:var(--spacing-4);list-style:none;margin:var(--spacing-16) 0 0;padding:0}
+.score-board .z-avatar{width:36px;height:36px}
+@media(max-width:380px){.score-board .z-streepjes{gap:3px;padding:var(--spacing-8)}.score-board .z-streepje{height:18px}.score-board .z-streepje--plat{width:10px;height:4px}}
+@media(min-width:900px){.piet-screen .play-layout{grid-template-columns:380px minmax(0,460px)}.score-board{margin:0}.piet-screen .z-bak{height:200px}.piet-stage{--die-size:64px}}
+
 /* Dialogs */
 dialog{width:min(480px,calc(100% - var(--spacing-32)));max-height:90dvh;overflow-y:auto;padding:var(--spacing-24);border:var(--border-standard) solid var(--color-border-ornament);border-radius:var(--radius-xl);background:var(--color-surface-card);color:var(--color-text-primary)}
 dialog::backdrop{background:color-mix(in srgb,var(--color-surface-sunken) 75%,transparent);backdrop-filter:blur(4px)}

@@ -74,6 +74,24 @@ Expliciete interpretaties om met jullie te verfijnen:
 - Na elke worp is de volgende speler aan de beurt, ook na dubbel. Vorige/volgende volgen de spelersvolgorde.
 - De app wijst geen ontvanger voor uitgedeelde slokken aan: dat kiezen jullie zelf.
 
+## Pietjesbak
+
+Regels in `public/pietjesbak.js` (puur, getest in `tests/pietjesbak.test.js`), scherm in `public/app.js`. Ontwerp in Figma: 📱 Patterns › *Mobile/Pietjesbak/…*, componenten *Bak*, *Streepje*, *Score row* en *Die · State=Held*.
+
+| Worp | Waarde | Streepjes weg |
+| --- | --- | --- |
+| Drie azen (1-1-1) | hoogste | alles: spel gewonnen |
+| Soixante-neuf (4-5-6) | klopt elk zand | 3 (een heel groepje) |
+| Zand (3 dezelfde) | 6-6-6 hoogst | 2 |
+| Punten | aas 100, zes 60, rest ogen | 1 |
+
+- Iedereen start met 9 streepjes, getekend als III – III – III –.
+- Tot 3 worpen; tussendoor dobbelstenen laten liggen. De eerste speler bepaalt het maximum voor de ronde.
+- Stoefen: vóór je eerste worp al 1 streepje weg. Winnen geeft je winst erbovenop; verliezen zet er 2 bij.
+- Gelijk bovenaan: barrage met één dobbelsteen, de hoogste wint 1 streepje.
+- De winnaar van een ronde begint de volgende. Wie eerst op 0 staat wint; wie de meeste overhoudt trakteert.
+- Echte dobbelstenen: worpen ingeven, de app houdt de streepjes bij.
+
 ## Dobbelanimatie
 
 Digitale worpen gebruiken twee CSS-kubussen met zes vaste vlakken. Ze tuimelen onafhankelijk en landen met een stuiter. De eindstand is een vlak bovenaanzicht met alleen het gekozen vlak zichtbaar, zodat andere ogen op de zijkanten de uitslag niet verwarren. De animatie duurt ongeveer één seconde; invoer wordt tijdens de worp geblokkeerd. Bij verminderde beweging en handmatig ingevoerde worpen verschijnt het resultaat direct. Er zijn geen extra dependencies.

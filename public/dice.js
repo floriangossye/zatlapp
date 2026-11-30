@@ -5,9 +5,9 @@ const rotations = {
 };
 const rotate = (x, y, z = 0) => `rotateX(${x}deg) rotateY(${y}deg) rotateZ(${z}deg)`;
 
-export async function animateDice(stage, values, {reducedMotion = false} = {}) {
+export async function animateDice(stage, values, {reducedMotion = false, selector = '.die'} = {}) {
   if (reducedMotion || !stage) return;
-  const dice = [...stage.querySelectorAll('.die')];
+  const dice = [...stage.querySelectorAll(selector)];
   if (!dice.length || dice.some(die => typeof die.animate !== 'function')) return;
   const height = parseFloat(getComputedStyle(stage).getPropertyValue('--throw-height')) || 56;
   const animations = [];

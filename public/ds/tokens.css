@@ -23,6 +23,8 @@
   --primitive-kriek-600: #9a3b2c;
   --primitive-kriek-800: #55231c;
   --primitive-kriek-900: #4a2419;
+  --primitive-baize-700: #2b5a40;
+  --primitive-baize-900: #173626;
   /* Bruin café · Color · Night */
   --color-surface-page: var(--primitive-oak-900);
   --color-surface-card: var(--primitive-oak-800);
@@ -52,8 +54,9 @@
   --color-game-table: var(--primitive-oak-700);
   --color-game-wood: var(--primitive-brass-800);
   --color-game-wood-top: var(--primitive-brass-600);
-  --color-game-felt: var(--primitive-kriek-900);
+  --color-game-felt: var(--primitive-baize-700);
   --color-game-chalk: var(--primitive-cream-100);
+  --color-game-felt-shadow: var(--primitive-baize-900);
   /* Bruin café · Dimensions · Value */
   --spacing-2: 2px;
   --spacing-4: 4px;
