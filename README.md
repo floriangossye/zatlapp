@@ -97,7 +97,7 @@ Regels in `public/pietjesbak.js` (puur, getest in `tests/pietjesbak.test.js`), s
 Een aparte sectie op de hub met de regels van drankspelletjes met een gewoon boek kaarten: Das Boot, Paardenrace, Circle of Death, Circle of Death Extreme en Kaartjen blaas. Ze zijn **om te lezen**, niet om in de app te spelen: een lijst met "Lezen ›" in plaats van speltegels, en elke regelpagina heeft het label *Spelregels · kaartspel*.
 
 - Inhoud in `public/spelregels.js`, getest in `tests/spelregels.test.js`. Elk spel volgt hetzelfde sjabloon: naam, één zin, spelers · duur · zwaarte (Rustig, Stevig, Zatlap), wat heb je nodig, genummerde stappen per deel, en eventueel een lijst met kaarten en wat ze betekenen.
-- Elke pagina heeft een eigen adres (`/#spelregels/das-boot`), zodat de terugknop van de gsm werkt en je een link kunt doorsturen.
+- Elk scherm behalve de hub heeft een eigen adres: `/#3-man`, `/#pietjesbak` en `/#spelregels/das-boot`. De terugknop van de gsm brengt je zo terug naar de hub in plaats van weg van de site, en je kunt een link doorsturen.
 - Ontwerp in Figma: 📱 Patterns › *Mobile/Hub/Met spelregels*, *Mobile/Spelregels/Das Boot* en *Mobile/Spelregels/Circle of Death*; componenten *Rule step*, *Card rule* en *Rules row* (🧩 Components › Molecules/Spelregels).
 
 ## Dobbelanimatie
