@@ -148,4 +148,26 @@ select.z-field__input { appearance: none; background-image: linear-gradient(45de
 .z-game-art .a-outline { fill: none; stroke: var(--color-border-ornament); stroke-width: 1; }
 .z-game-art .a-lines { fill: none; stroke: var(--color-role-bg); stroke-width: 2; stroke-linecap: round; }
 
+/* ---------- Spelregels: Rule step · Card rule · Rules row (Figma: Molecules/Spelregels) ---------- */
+.z-rule-step { display: flex; align-items: flex-start; gap: var(--spacing-12); }
+.z-rule-step__number { display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: var(--radius-full); border: var(--border-subtle) solid var(--color-border-ornament); color: var(--color-text-accent); font: var(--text-label); }
+.z-rule-step__text { display: grid; gap: var(--spacing-2); min-width: 0; padding-top: var(--spacing-4); }
+.z-rule-step__title { font: var(--text-body-strong); color: var(--color-text-primary); }
+.z-rule-step__body { margin: 0; font: var(--text-body); color: var(--color-text-secondary); }
+
+.z-card-rule { display: flex; align-items: center; gap: var(--spacing-12); padding: var(--spacing-12) 0; border-bottom: var(--border-subtle) solid var(--color-border-subtle); }
+.z-card-rule:last-child { border-bottom: 0; }
+.z-card-rule__card { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 44px; border-radius: var(--radius-s); background: var(--color-game-die-face); color: var(--color-game-pip); font: var(--text-card); }
+.z-card-rule__text { display: grid; gap: var(--spacing-2); min-width: 0; }
+.z-card-rule__name { font: var(--text-body-strong); color: var(--color-text-primary); }
+.z-card-rule__order { margin: 0; font: var(--text-body); color: var(--color-text-secondary); }
+
+.z-rules-row { display: flex; align-items: center; gap: var(--spacing-12); min-height: var(--size-touch); padding: var(--spacing-12) 0; border-bottom: var(--border-subtle) solid var(--color-border-subtle); color: inherit; text-decoration: none; }
+li:last-child > .z-rules-row { border-bottom: 0; }
+.z-rules-row__text { display: grid; gap: var(--spacing-2); min-width: 0; flex: 1; }
+.z-rules-row__title { font: var(--text-card); color: var(--color-text-primary); }
+.z-rules-row__meta { font: var(--text-caption); color: var(--color-text-secondary); }
+.z-rules-row__go { display: inline-flex; gap: var(--spacing-4); flex-shrink: 0; font: var(--text-label); color: var(--color-text-accent); }
+.z-rules-row:hover .z-rules-row__go { text-decoration: underline; text-underline-offset: 4px; }
+
 @media (prefers-reduced-motion: reduce) { .z-button { transition: none; } .z-button:not(:disabled):active { transform: none; } }
