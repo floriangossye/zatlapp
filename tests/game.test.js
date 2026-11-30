@@ -8,11 +8,11 @@ test('5 previous wraps, 7 self, 9 next',()=>{for(const [a,b,name] of [[1,4,'Kim'
 test('2–1 assigns role and applies sip; a repeated role is double, capped at two',()=>{let s=resolveRoll(base(),2,1);assert.equal(s.threeMan,'Flo');assert.equal(s.multiplier,1);assert.equal(s.last.events.find(e=>e.type==='three').title,'Flo, neem 1 slok.');s.turn=0;s=resolveRoll(s,1,2);assert.equal(s.multiplier,2);assert.equal(s.last.events.find(e=>e.type==='three').title,'Flo, neem 2 slokken.');s.turn=0;s=resolveRoll(s,2,1);assert.equal(s.multiplier,2);});
 test('new role holder resets double',()=>{let s=base();s.threeMan='Kim';s.multiplier=2;const n=resolveRoll(s,1,2);assert.equal(n.threeMan,'Flo');assert.equal(n.multiplier,1);});
 test('every trigger, overlap once, plus independent instructions',()=>{for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){let s=base();s.threeMan='Kim';const n=resolveRoll(s,a,b);assert.equal(n.last.events.filter(e=>e.type==='three').length,a===3||b===3||(a+b)%3===0?1:0);}let s=base();s.threeMan='Kim';assert.deepEqual(resolveRoll(s,3,6).last.events.map(e=>e.type),['drink','three']);assert.deepEqual(resolveRoll(s,3,3).last.events.map(e=>e.type),['give','three']);});
-test('invalid dice and insufficient players rejected',()=>{for(const pair of [[0,1],[7,1],[1.5,2],[NaN,1]])assert.throws(()=>resolveRoll(base(),...pair));assert.throws(()=>resolveRoll(freshGame(['Flo']),1,2));});
+test('invalid dice and insufficient players rejected',()=>{for(const pair of [[0,1],[7,1],[1.5,2],[NaN,1]])assert.throws(()=>resolveRoll(base(),...pair));assert.throws(()=>resolveRoll(freshGame(['Flo']),1,2));assert.throws(()=>resolveRoll(freshGame(['Flo','Sam']),1,2));for(const count of [2,11])assert.throws(()=>playersFromCount(count));});
 test('random dice reject biased tail and stay within 1–6',()=>{let values=[4294967295,8];const fake={getRandomValues:a=>{a[0]=values.shift();}};assert.equal(randomDie(fake),3);for(let i=0;i<100;i++){const n=randomDie();assert.ok(n>=1&&n<=6);}});
 
 test('count-only games validate the group and keep turns and roles distinct',()=>{
-  for(const count of [2,4,16]) {
+  for(const count of [3,4,10]) {
     const players=playersFromCount(count);
     assert.equal(players.length,count);
     assert.equal(new Set(players).size,count);

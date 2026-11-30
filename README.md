@@ -1,6 +1,6 @@
 # Zatlapp
 
-Een kleine, speelse webapp voor spelletjes aan tafel. De eerste speelbare versie bevat een spellenhub, een lokale spelerslijst en **3-man** met twee digitale of echte dobbelstenen. De hub toont meteen de speelbare games, met een geanimeerd dobbeleiland, een pint en een bierfles. De toon is kort en Vlaams; 3-man is de pechrol. Alle illustraties zijn eigen SVG/CSS; er zijn geen externe beeldassets.
+Een kleine, speelse webapp voor spelletjes aan tafel. De eerste speelbare versie bevat een spellenhub, een lokale spelerslijst en **3-man** met twee digitale of echte dobbelstenen. De look is ‘bruin café bij avond’: donker eiken, messing en kriek, met subtiele art-nouveau-ornamenten uit de Brusselse cafés. De toon is kort en Vlaams; 3-man is de pechrol. Alle illustraties zijn eigen SVG/CSS; er zijn geen externe beeldassets.
 
 ## Lokaal spelen
 
@@ -13,6 +13,23 @@ npm test
 ```
 
 `public/` is de volledige website. De app gebruikt native JavaScript-modules, HTML en CSS. De pure spelregels staan in `public/game.js`; de browser-interface in `public/app.js`.
+
+## Design system
+
+**Figma is de bron van waarheid; de code volgt.** Figma: [Zatlapp](https://www.figma.com/design/m3HCUtopIgltkrpPxWHqUf/Zatlapp), pagina's 🎨 Foundations, 🧩 Components en 📱 Patterns.
+
+| Bestand | Wat |
+| --- | --- |
+| `design/figma-tokens.json` | Export van de Figma-variabelen en tekststijlen (collecties *Bruin café · …*) |
+| `scripts/build-tokens.mjs` | Genereert `public/ds/tokens.css` uit die export. Nooit `tokens.css` met de hand aanpassen |
+| `public/ds/components.css` | Componenten (`.z-button`, `.z-avatar`, `.z-chip`, `.z-die`, `.z-field`, `.z-result`, `.z-player-row`, ornamenten), dezelfde varianten als de Figma-component sets |
+| `public/ds/ornaments.svg` | Zweepslag-ornament (Horta) |
+| `public/ds.html` | Galerij met alle onderdelen live: `/ds.html` |
+| `public/styles.css` | Alleen layout van de app; geen eigen kleuren |
+
+Een token wijzigen: pas de variabele aan in Figma en vraag Claude in het Zatlapp-project om **"sync tokens"**. Claude exporteert de variabelen via de Figma-koppeling naar `design/figma-tokens.json`, draait `npm run tokens` en opent een PR. (De Figma-variabelen-API voor automatische export bestaat alleen op Figma Enterprise.) `npm test` faalt als `tokens.css` niet meer overeenkomt met de export, als componenten een token gebruiken dat niet in Figma bestaat, of als er primitieven of losse hexkleuren in componenten staan.
+
+Lagen: primitieven (`--primitive-oak-900`) → semantische rollen (`--color-surface-card`) → componenten. Componenten gebruiken alleen semantische tokens, zodat een later dagthema enkel de tweede laag hoeft te herdefiniëren.
 
 ## Cloudflare — persoonlijk account Florian Gossye
 
@@ -33,7 +50,7 @@ De hosting is nog niet geactiveerd vanuit deze checkout: aanmelden en het juiste
 
 ## Spelers
 
-3-man kan direct starten met alleen het aantal spelers (2–16). De app gebruikt dan Speler 1, Speler 2, enzovoort, volgens de zitvolgorde. Namen toevoegen blijft optioneel via **Namen toevoegen**. De gekozen spelers en de partij blijven lokaal bewaard; een andere groep start een nieuwe partij.
+3-man kan direct starten met alleen het aantal spelers (3–10). De app gebruikt dan Speler 1, Speler 2, enzovoort, volgens de zitvolgorde. Namen toevoegen blijft optioneel via **Namen toevoegen**. De gekozen spelers en de partij blijven lokaal bewaard; een andere groep start een nieuwe partij.
 
 ## Regels in deze POC
 
