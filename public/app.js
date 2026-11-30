@@ -1,4 +1,5 @@
 import {animateDice} from './dice.js';
+import {gameArt} from './ds/game-art.js';
 import {freshGame, resolveRoll, randomDie, playersFromCount, threeManRoleEvent} from './game.js';
 const $ = s => document.querySelector(s);
 const KEY = 'zatlapp.v1';
@@ -18,14 +19,13 @@ function toast(text) { $('#toast').textContent = text; $('#toast').classList.add
 const initials = name => escape(/^Speler (\d+)$/.exec(name)?.[1] || name.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase());
 function avatar(name, state='') {return `<span class="z-avatar${state?` z-avatar--${state}`:''}" aria-hidden="true">${initials(name)}</span>`;}
 const pips = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-const flatDie = n => `<span class="z-die" aria-hidden="true">${Array.from({length:9},(_,i)=>`<i class="${pips[n].includes(i)?'pip':''}"></i>`).join('')}</span>`;
 const games = () => [
-  {id:'play-three', title:'3-man', meta:'Dobbelspel · 2 à 16 man', chip:game?'Verder doen':'Speelbaar', tone:'active', dice:[4,3], feature:true},
-  {title:'Pietjesbak', meta:'Drie dobbelstenen en ne beker', chip:'Komt er seffens aan', dice:[6,5]},
-  {title:'Zatkaart', meta:'Kaartjes met ulder namen op', chip:'Komt er seffens aan', dice:[1]},
+  {id:'play-three', title:'3-man', meta:'Dobbelspel · 2 à 16 man', chip:game?'Verder doen':'Speelbaar', tone:'active', art:'3-man', feature:true},
+  {title:'Pietjesbak', meta:'Drie dobbelstenen in de bak', chip:'Komt er seffens aan', art:'Pietjesbak'},
+  {title:'Zatkaart', meta:'Kaartjes met ulder namen op', chip:'Komt er seffens aan', art:'Zatkaart'},
 ];
 function gameCard(g) {
-  return `<li><button class="z-game-card${g.feature?' z-game-card--feature':''}" ${g.id?`id="${g.id}"`:'disabled'}><span class="z-game-card__art">${g.dice.map(flatDie).join('')}</span><span class="z-game-card__body"><span class="z-game-card__title">${g.title}</span><span class="z-game-card__meta">${g.meta}</span><span class="z-chip${g.tone?` z-chip--${g.tone}`:''}">${g.chip}</span></span><span class="z-game-card__go" aria-hidden="true">›</span></button></li>`;
+  return `<li><button class="z-game-card${g.feature?' z-game-card--feature':''}" ${g.id?`id="${g.id}"`:'disabled'}><span class="z-game-card__art">${gameArt[g.art]}</span><span class="z-game-card__body"><span class="z-game-card__title">${g.title}</span><span class="z-game-card__meta">${g.meta}</span><span class="z-chip${g.tone?` z-chip--${g.tone}`:''}">${g.chip}</span></span><span class="z-game-card__go" aria-hidden="true">›</span></button></li>`;
 }
 function renderHub() {
   $('#app').innerHTML = `<section class="hub"><h1 class="z-display">Allei, wa spelen we vanaavend?</h1><section aria-labelledby="games-title"><h2 class="sr-only" id="games-title">Spellen</h2><ul class="games">${games().map(gameCard).join('')}</ul></section></section>`;

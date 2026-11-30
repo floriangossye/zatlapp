@@ -50,6 +50,10 @@
   --color-game-die-edge: var(--primitive-cream-600);
   --color-game-pip: var(--primitive-oak-850);
   --color-game-table: var(--primitive-oak-700);
+  --color-game-wood: var(--primitive-brass-800);
+  --color-game-wood-top: var(--primitive-brass-600);
+  --color-game-felt: var(--primitive-kriek-900);
+  --color-game-chalk: var(--primitive-cream-100);
   /* Bruin café · Dimensions · Value */
   --spacing-2: 2px;
   --spacing-4: 4px;
