@@ -20,15 +20,15 @@ function avatar(name, state='') {return `<span class="z-avatar${state?` z-avatar
 const pips = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const flatDie = n => `<span class="z-die" aria-hidden="true">${Array.from({length:9},(_,i)=>`<i class="${pips[n].includes(i)?'pip':''}"></i>`).join('')}</span>`;
 const games = () => [
-  {id:'play-three', title:'3-man', meta:'Dobbelspel · 2–16 spelers', chip:game?'Verder spelen':'Speelbaar', tone:'active', dice:[4,3], feature:true},
-  {title:'Pietjesbak', meta:'Drie dobbelstenen en een beker', chip:'Binnenkort', dice:[6,5]},
-  {title:'Zatkaart', meta:'Kaartjes met jullie namen erop', chip:'Binnenkort', dice:[1]},
+  {id:'play-three', title:'3-man', meta:'Dobbelspel · 2 à 16 man', chip:game?'Verder doen':'Speelbaar', tone:'active', dice:[4,3], feature:true},
+  {title:'Pietjesbak', meta:'Drie dobbelstenen en ne beker', chip:'Komt er seffens aan', dice:[6,5]},
+  {title:'Zatkaart', meta:'Kaartjes met ulder namen op', chip:'Komt er seffens aan', dice:[1]},
 ];
 function gameCard(g) {
   return `<li><button class="z-game-card${g.feature?' z-game-card--feature':''}" ${g.id?`id="${g.id}"`:'disabled'}><span class="z-game-card__art">${g.dice.map(flatDie).join('')}</span><span class="z-game-card__body"><span class="z-game-card__title">${g.title}</span><span class="z-game-card__meta">${g.meta}</span><span class="z-chip${g.tone?` z-chip--${g.tone}`:''}">${g.chip}</span></span><span class="z-game-card__go" aria-hidden="true">›</span></button></li>`;
 }
 function renderHub() {
-  $('#app').innerHTML = `<section class="hub"><h1 class="z-display">Wat spelen we vanavond?</h1><section aria-labelledby="games-title"><h2 class="sr-only" id="games-title">Spellen</h2><ul class="games">${games().map(gameCard).join('')}</ul></section></section>`;
+  $('#app').innerHTML = `<section class="hub"><h1 class="z-display">Allei, wa spelen we vanaavend?</h1><section aria-labelledby="games-title"><h2 class="sr-only" id="games-title">Spellen</h2><ul class="games">${games().map(gameCard).join('')}</ul></section></section>`;
   $('#play-three').onclick = () => { if(players.length < 2)openCrew(); else startGame(); };
 }
 function startGame() {if(!game)game=freshGame(players);screen='game';render();save();window.scrollTo({top:0,behavior:'smooth'});}
@@ -50,19 +50,19 @@ function seat(p,i) {
 function renderGame() {
   const last = game.last, current = game.players[game.turn];
   const controls = manual
-    ? `<form id="manual-form"><div class="manual-inputs"><div class="z-field"><label class="z-field__label" for="die-a">Eerste</label><select class="z-field__input" id="die-a">${[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('')}</select></div><span aria-hidden="true">+</span><div class="z-field"><label class="z-field__label" for="die-b">Tweede</label><select class="z-field__input" id="die-b">${[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('')}</select></div></div><button class="z-button z-button--primary z-button--wide" type="submit">Verwerk worp</button></form>`
-    : `<button class="z-button z-button--primary z-button--wide" id="roll-button">Gooien</button>`;
+    ? `<form id="manual-form"><div class="manual-inputs"><div class="z-field"><label class="z-field__label" for="die-a">Eerste dobbelsteen</label><select class="z-field__input" id="die-a">${[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('')}</select></div><span aria-hidden="true">+</span><div class="z-field"><label class="z-field__label" for="die-b">Tweede dobbelsteen</label><select class="z-field__input" id="die-b">${[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('')}</select></div></div><button class="z-button z-button--primary z-button--wide" type="submit">Worp ingeven</button></form>`
+    : `<button class="z-button z-button--primary z-button--wide" id="roll-button">Smijten!</button>`;
   $('#app').innerHTML = `<section class="play-screen">
   <div class="play-top"><button class="z-button z-button--text" id="back-hub">‹ Spellen</button><h1 class="z-h3">3-man</h1><button class="z-button z-button--text rules" id="show-rules">Spelregels</button></div>
   <div class="play-layout">
     <div class="roll-col">
-      <p class="turn"><span class="z-caption">${last?'Aan de beurt':'Wie begint?'}</span><span class="z-h1">${escape(current)}</span></p>
+      <p class="turn"><span class="z-caption">${last?'Aan de beurt':'Wie smijt eerst?'}</span><span class="z-h1">${escape(current)}</span></p>
       <div class="z-arch"><div class="dice-stage ${rolling?'rolling':''}" id="dice-stage">${die(last?.a||3,0)}${die(last?.b||1,1)}</div></div>
-      <div class="results" aria-live="polite" aria-atomic="true">${last?last.events.map(resultLine).join(''):'<p class="z-caption">Gooi om te beginnen.</p>'}</div>
-      <div class="roll-controls">${controls}<div class="under-roll"><button class="z-button z-button--text" id="toggle-manual">${manual?'Digitaal gooien':'Echte dobbelstenen?'}</button><button class="z-button z-button--text" id="undo-button" ${history.length?'':'disabled'}>↶ Worp terug</button></div></div>
-      <div class="status ${game.threeMan?'has-three-man':''}" aria-label="3-man-status">${game.threeMan?avatar(game.threeMan,'three-man'):'<span class="z-avatar" aria-hidden="true">3</span>'}<div class="status__text"><b>${game.threeMan?escape(game.threeMan):'Nog geen 3-man'}</b><span>${game.threeMan?(game.multiplier===2?'Dubbel 3-man · twee slokken per keer':'Drinkt mee bij elke 3'):'Wie 2 en 1 gooit, hangt eraan.'}</span></div>${game.threeMan?`<span class="z-chip z-chip--role">×${game.multiplier}</span>`:''}</div>
+      <div class="results" aria-live="polite" aria-atomic="true">${last?last.events.map(resultLine).join(''):'<p class="z-caption">Smijt om te beginnen.</p>'}</div>
+      <div class="roll-controls">${controls}<div class="under-roll"><button class="z-button z-button--text" id="toggle-manual">${manual?'Smijten op de gsm':'Echte dobbelstenen?'}</button><button class="z-button z-button--text" id="undo-button" ${history.length?'':'disabled'}>↶ Oeps, terug</button></div></div>
+      <div class="status ${game.threeMan?'has-three-man':''}" aria-label="3-man-status">${game.threeMan?avatar(game.threeMan,'three-man'):'<span class="z-avatar" aria-hidden="true">3</span>'}<div class="status__text"><b>${game.threeMan?escape(game.threeMan):'Nog niemand gesjareld'}</b><span>${game.threeMan?(game.multiplier===2?'Dubbel 3-man · telkens twee slokken':'Drinkt mee bij elke drie'):'Wie 2 en 1 smijt, hangt eraan.'}</span></div>${game.threeMan?`<span class="z-chip z-chip--role">×${game.multiplier}</span>`:''}</div>
     </div>
-    <aside class="seats-col" aria-label="Spelers"><ol class="seats">${game.players.map(seat).join('')}</ol><div class="seats-edit"><button class="z-button z-button--text" id="edit-crew">Spelers aanpassen</button><button class="z-button z-button--text" id="new-game">Nieuwe partij</button></div></aside>
+    <aside class="seats-col" aria-label="Spelers"><ol class="seats">${game.players.map(seat).join('')}</ol><div class="seats-edit"><button class="z-button z-button--text" id="edit-crew">Bende aanpassen</button><button class="z-button z-button--text" id="new-game">Nieuwe partij</button></div></aside>
   </div></section>`;
   $('#back-hub').onclick=()=>{if(!rolling){screen='hub';render();}};
   $('#show-rules').onclick=()=>$('#rules-dialog').showModal();
@@ -101,7 +101,7 @@ function renderPlayers() {
   $('#player-count').innerHTML = Array.from({length:15}, (_,i) => `<option value="${i+2}" ${i+2===count?'selected':''}>${i+2} spelers</option>`).join('');
   $('#player-list').innerHTML=players.map((p,i)=>`<li class="z-player-row">${avatar(p)}<span class="z-player-row__text"><span class="z-player-row__name">${escape(p)}</span></span><span class="player-actions"><button class="z-button z-button--text" data-up="${i}" aria-label="${escape(p)} eerder aan de beurt" ${i===0?'disabled':''}>↑</button><button class="z-button z-button--text" data-remove="${i}" aria-label="${escape(p)} verwijderen">✕</button></span></li>`).join('') || '<li class="z-caption">Nog geen namen.</li>';
   $('#roster-warning').textContent=game?'Spelers wijzigen start een nieuwe partij.':'';
-  $('#crew-done').textContent=players.length<2?'Nog minstens 2 spelers nodig':'Deze bende is compleet';
+  $('#crew-done').textContent=players.length<2?'Nog minstens 2 man nodig':'Deze bende is compleet';
   $('#crew-done').disabled=players.length<2;
   $('#crew-count').textContent=players.length;
 }
