@@ -71,6 +71,7 @@ De hosting is nog niet geactiveerd vanuit deze checkout: aanmelden en het juiste
 - **Alles wissen** (onderaan in Spelers): spelers en de stand van elk spel weg.
 - **Nieuwe avond:** na 12 uur zonder spelen vraagt de hub *Zelfde spelers als vorige keer?* met Verder spelen of Nieuwe groep.
 - Na elke reset kun je 5 seconden lang **Terugzetten**.
+- **Dialogen** gedragen zich overal hetzelfde: sluiten met ✕, Escape of een tik naast de dialoog. Dat zit op één plek in `app.js`, ook voor dialogen die later verschijnen.
 
 ## Regels in deze POC
 
