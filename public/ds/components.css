@@ -225,4 +225,8 @@ li:last-child > .z-rules-row { border-bottom: 0; }
 .z-race-screen--done .z-race-screen__hint { color: var(--color-text-on-feature); }
 .z-race-screen__video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 /* Verbergt de titelbalk van YouTube: daar staat soms de naam van de winnaar. Tikken gaat erdoor. */
-.z-race-screen__mask { position: absolute; inset: 0 0 auto; display: flex; align-items: center; height: 52px; padding: 0 var(--spacing-16); background: var(--color-surface-sunken); color: var(--color-text-accent); font: var(--text-label); pointer-events: none; }
+.z-race-screen__mask { position: absolute; inset: 0 0 auto; display: flex; align-items: center; height: max(52px, 13%); padding: 0 var(--spacing-16); background: var(--color-surface-sunken); color: var(--color-text-accent); font: var(--text-label); pointer-events: none; }
+/* Bet row · State=Current|Waiting|Done: spelers kiezen om beurt. */
+.z-bet-row--current { border-color: var(--color-border-ornament); }
+.z-bet-row--waiting { background: none; }
+.z-bet-row--waiting .z-bet-row__name { color: var(--color-text-secondary); }

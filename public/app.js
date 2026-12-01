@@ -19,7 +19,7 @@ try {
     const g = saved.game;
     if (g && Array.isArray(g.players) && JSON.stringify(g.players) === JSON.stringify(players) && players.length >= MIN_PLAYERS && Number.isInteger(g.turn) && g.turn >= 0 && g.turn < players.length && (g.threeMan === null || players.includes(g.threeMan)) && [1,2].includes(g.multiplier) && Number.isInteger(g.rolls) && g.rolls >= 0 && (!g.last || [g.last.a,g.last.b].every(n=>Number.isInteger(n)&&n>=1&&n<=6) && Array.isArray(g.last.events) && g.last.events.every(e=>typeof e.title==='string'&&typeof e.text==='string'))) game = g;
     if (P.isValidPietjesbak(saved.pietjesbak, players)) piet = saved.pietjesbak;
-    if (H.isValidPaardenrace(saved.paardenrace, players)) paard = saved.paardenrace.phase === 'race' ? {...saved.paardenrace, phase: 'bet'} : saved.paardenrace;
+    if (H.isValidPaardenrace(saved.paardenrace, players)) paard = saved.paardenrace.phase === 'race' ? {...saved.paardenrace, phase: 'bet'} : saved.paardenrace; // a race in progress restarts from 'Start de race'
     if (players.length && Number.isFinite(saved.savedAt) && Date.now() - saved.savedAt > RETURNING_AFTER) returning = {savedAt: saved.savedAt};
   }
 } catch { /* Storage can be unavailable; play still works in memory. */ }
@@ -394,28 +394,50 @@ function stepper(id,i,value,label,min,max) {
   const name=escape(paard.players[i]);
   return `<span class="z-stepper"><button class="z-step-button" data-step="${id}" data-player="${i}" data-delta="-1" aria-label="${name}: ${label} lager"${value===null||value<=min?' disabled':''}></button><output class="z-stepper__value" aria-label="${name}, ${label}">${value===null?'–':value}</output><button class="z-step-button z-step-button--plus" data-step="${id}" data-player="${i}" data-delta="1" aria-label="${name}: ${label} hoger"${value!==null&&value>=max?' disabled':''}></button></span>`;
 }
+const ordinal=n=>`${n}e`;
 function betRow(name,i) {
-  const b=paard.bets[i], race=H.currentRace(paard);
-  return `<li class="z-bet-row"><span class="z-bet-row__text"><span class="z-bet-row__name">${escape(name)}</span><span class="z-bet-row__note">${b.horse===null?'Kies een paard':''}</span></span>${stepper('horse',i,b.horse,'paard',1,race.horses)}${stepper('sips',i,b.sips,'slokken',H.MIN_SIPS,H.MAX_SIPS)}</li>`;
+  const s=paard, b=s.bets[i], race=H.currentRace(s), pos=s.turns.indexOf(i), now=H.chooser(s)===i, done=pos<s.turn;
+  const note=now?`${ordinal(pos+1)} · aan de beurt${b.horse===null?', kies een paard':''}`:done?`${ordinal(pos+1)} · paard ${b.horse} · ${sipsWord(b.sips)}`:`Kiest als ${ordinal(pos+1)}`;
+  const state=now?'current':done?'done':'waiting';
+  return `<li class="z-bet-row z-bet-row--${state}"${now?' aria-current="true"':''}><span class="z-bet-row__text"><span class="z-bet-row__name">${escape(name)}</span><span class="z-bet-row__note">${note}</span></span>${now?stepper('horse',i,b.horse,'paard',1,race.horses)+stepper('sips',i,b.sips,'slokken',H.MIN_SIPS,H.MAX_SIPS):''}</li>`;
 }
 function raceRow(name,i) {
   const b=paard.bets[i];
   return `<li class="z-player-row">${avatar(name)}<span class="z-player-row__text"><span class="z-player-row__name">${escape(name)}</span><span class="z-player-row__note">Paard ${b.horse} · ${sipsWord(b.sips)}</span></span></li>`;
 }
+// Video stage: the embed plus a bar over YouTube's title. "Volledig scherm" fills the screen without reloading the video.
+function videoStage(race,part,caption) {
+  return `<div class="race-stage" id="race-stage"><div class="z-race-screen z-race-screen--playing"><iframe class="z-race-screen__video" src="${H.embedUrl(race,part)}" title="Japanese Horse Racing, ${escape(caption)}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="z-race-screen__mask">${escape(caption)}</div></div><button class="z-button z-button--secondary z-button--small race-stage__close" id="stage-small">Klein scherm</button></div><div class="stage-actions"><button class="z-button z-button--text" id="stage-big">Volledig scherm</button></div>`;
+}
+function setBigScreen(on) {
+  const st=$('#race-stage');if(!st)return;
+  st.classList.toggle('is-big',on);document.body.classList.toggle('has-big-stage',on);
+  if(on){document.documentElement.requestFullscreen?.().then(()=>window.screen.orientation?.lock?.("landscape")).catch(()=>{});}
+  else if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{});}
+}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('#race-stage.is-big'))setBigScreen(false);});
 function renderRace() {
   const s=paard, race=H.currentRace(s), n=H.RACES.length, label=`Race ${s.pos+1} van ${n}`;
-  let title, screenHtml, body, controls;
-  if(s.phase==='bet'){
-    const missing=H.missingBets(s);
-    title='Zet je slokken in';
-    screenHtml=`<div class="z-race-screen z-race-screen--ready"><p class="z-race-screen__title">${race.horses} paarden aan de start</p><p class="z-race-screen__hint">De video start na de inzetten</p></div>`;
-    body=`<div class="bets"><p class="bets__head" aria-hidden="true"><span>Paard</span><span>Slokken</span></p><ol class="bets__list">${s.players.map(betRow).join('')}</ol></div>`;
-    const wait=missing.length===1?`${escape(s.players[missing[0]])} kiest nog een paard`:`Nog ${missing.length} spelers kiezen een paard`;
-    controls=`<button class="z-button z-button--primary z-button--wide" id="race-start"${missing.length?' disabled':''}>${missing.length?wait:'Start de race'}</button><div class="under-roll"><button class="z-button z-button--text" id="race-skip">Andere race</button></div>`;
+  let title, screenHtml, body='', controls, wide=false;
+  if(s.phase==='look'){
+    wide=true;
+    title='Bekijk de paarden';
+    screenHtml=videoStage(race,'intro',`Voorstelling · ${race.horses} paarden`);
+    controls=`<p class="z-caption race-hint">Onthoud de nummers: daarop zet je in.</p><button class="z-button z-button--primary z-button--wide" id="race-bets">Naar de inzetten</button><div class="under-roll"><button class="z-button z-button--text" id="race-skip">Andere race</button></div>`;
+  } else if(s.phase==='bet'){
+    const now=H.chooser(s);
+    title=now===null?'Iedereen heeft gekozen':`${escape(s.players[now])} kiest`;
+    screenHtml=`<div class="z-race-screen z-race-screen--ready"><p class="z-race-screen__title">${race.horses} paarden aan de start</p><p class="z-race-screen__hint">De race start als iedereen ingezet heeft</p></div>`;
+    body=`<div class="bets"><p class="bets__head" aria-hidden="true"><span>Paard</span><span>Slokken</span></p><ol class="bets__list">${s.turns.map(i=>betRow(s.players[i],i)).join('')}</ol></div>`;
+    controls=now===null
+      ?`<button class="z-button z-button--primary z-button--wide" id="race-start">Start de race</button>`
+      :`<button class="z-button z-button--primary z-button--wide" id="race-confirm"${s.bets[now].horse===null?' disabled':''}>${s.bets[now].horse===null?`${escape(s.players[now])} kiest nog een paard`:`${escape(s.players[now])} zet in`}</button>`;
+    controls+=`<div class="under-roll"><button class="z-button z-button--text" id="race-look">Paarden opnieuw bekijken</button><button class="z-button z-button--text" id="race-skip">Andere race</button></div>`;
   } else if(s.phase==='race'){
+    wide=true;
     title='En ze zijn weg!';
-    screenHtml=`<div class="z-race-screen z-race-screen--playing"><iframe class="z-race-screen__video" src="${H.embedUrl(race)}" title="Japanese Horse Racing, ${label}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="z-race-screen__mask">Race ${s.pos+1} · ${race.horses} paarden</div></div>`;
-    body=`<ol class="race-bets">${s.players.map(raceRow).join('')}</ol>`;
+    screenHtml=videoStage(race,'race',`Race ${s.pos+1} · ${race.horses} paarden`);
+    body=`<ol class="race-bets">${s.turns.map(i=>raceRow(s.players[i],i)).join('')}</ol>`;
     controls=`<p class="z-caption race-hint" aria-live="polite">${raceOver?'Over de finish? Tijd voor de uitslag.':'Start de video niet vanzelf? Tik erop.'}</p><button class="z-button ${raceOver?'z-button--primary':'z-button--secondary'} z-button--wide" id="race-finish">Uitslag tonen</button>`;
   } else {
     const res=H.results(s), winners=res.filter(r=>r.kind==='give').map(r=>s.players[r.player]);
@@ -426,30 +448,36 @@ function renderRace() {
   }
   $('#app').innerHTML=`<section class="play-screen race-screen">
   ${playTop('Japanese Horse Racing')}
-  <div class="race-layout">
+  <div class="race-layout${wide?' race-layout--wide':''}">
     <p class="turn"><span class="z-caption"><span class="turn__game">Japanese Horse Racing · </span>${label}</span><span class="z-h1">${title}</span></p>
     ${screenHtml}
     ${body}
     <div class="roll-controls">${controls}</div>
     <div class="seats-edit"><button class="z-button z-button--text" id="edit-crew">Spelers aanpassen</button></div>
   </div></section>`;
+  document.body.classList.remove('has-big-stage');
   $('#back-hub').onclick=goHub;
   $('#show-rules').onclick=()=>$('#race-rules-dialog').showModal();
   $('#edit-crew').onclick=openCrew;
   $('#new-game').onclick=openReset;
+  $('#stage-big')?.addEventListener('click',()=>setBigScreen(true));
+  $('#stage-small')?.addEventListener('click',()=>setBigScreen(false));
   document.querySelectorAll('[data-step]').forEach(btn=>btn.onclick=()=>{
     const i=Number(btn.dataset.player), d=Number(btn.dataset.delta), b=paard.bets[i];
     const focusKey=`[data-step="${btn.dataset.step}"][data-player="${i}"][data-delta="${d}"]`;
     raceStep(s=>btn.dataset.step==='horse'?H.setHorse(s,i,b.horse===null?1:b.horse+d):H.setSips(s,i,b.sips+d));
     const again=$(focusKey); (again&&!again.disabled?again:$(`[data-step="${btn.dataset.step}"][data-player="${i}"]:not(:disabled)`))?.focus();
   });
+  $('#race-bets')?.addEventListener('click',()=>{raceStep(H.startBets);window.scrollTo({top:0,behavior:'smooth'});});
+  $('#race-look')?.addEventListener('click',()=>raceStep(s=>({...s,phase:'look'})));
+  $('#race-confirm')?.addEventListener('click',()=>{raceStep(H.confirmBet);$('#race-confirm, #race-start')?.focus();});
   $('#race-start')?.addEventListener('click',()=>{
     raceStep(H.startRace);
     // Our own clock: the finish second from the list, plus a little margin for loading.
     raceTimer=setTimeout(()=>{raceOver=true;if(screen==='race'&&paard.phase==='race'){$('#race-finish').className='z-button z-button--primary z-button--wide';$('.race-hint').textContent='Over de finish? Tijd voor de uitslag.';}},(race.finish-race.start+3)*1000);
   });
   $('#race-skip')?.addEventListener('click',()=>raceStep(s=>H.skipRace(s)));
-  $('#race-finish')?.addEventListener('click',()=>{stopRaceTimer();raceStep(H.finishRace);});
+  $('#race-finish')?.addEventListener('click',()=>{stopRaceTimer();setBigScreen(false);raceStep(H.finishRace);});
   $('#race-next')?.addEventListener('click',()=>{raceStep(s=>H.nextRace(s));window.scrollTo({top:0,behavior:'smooth'});});
 }
 render();
