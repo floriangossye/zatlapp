@@ -1,10 +1,10 @@
 // Spelregels van drankspelletjes met een boek kaarten.
 // Alleen om te lezen: deze spellen worden niet in de app gespeeld.
 // Elke spelregel volgt hetzelfde sjabloon, zodat de pagina's er hetzelfde uitzien:
-//   id, titel, spelers, duur, zwaarte (Rustig | Stevig | Zatlap), intro, nodig,
+//   id, titel, spelers, duur, zwaarte (Rustig | Bien Cuit | Morsdood), intro, nodig,
 //   delen: [{titel, intro?, stappen: [{titel?, tekst}]}], kaarten?: {titel, rijen: [{kaart, naam, opdracht}]}
 
-export const ZWAARTES = ['Rustig', 'Stevig', 'Zatlap'];
+export const ZWAARTES = ['Rustig', 'Bien Cuit', 'Morsdood'];
 
 export const spelregels = [
   {
@@ -12,7 +12,7 @@ export const spelregels = [
     titel: 'Das Boot',
     spelers: '3-8 spelers',
     duur: '30 min',
-    zwaarte: 'Zatlap',
+    zwaarte: 'Morsdood',
     intro: 'Vier rondes raden, dan je kaarten kwijtspelen. De laatste met kaarten in de hand is das boot.',
     nodig: '1 boek kaarten zonder jokers, per speler een glas, 1 vaste deler.',
     delen: [
@@ -92,7 +92,7 @@ export const spelregels = [
     titel: 'Circle of Death',
     spelers: '3-10 spelers',
     duur: '30 min',
-    zwaarte: 'Stevig',
+    zwaarte: 'Bien Cuit',
     intro: 'Kaarten in een cirkel rond een pintje. Elke kaart heeft een opdracht.',
     nodig: '1 boek kaarten zonder jokers, per speler een glas, 1 vol pintje in het midden.',
     delen: [
@@ -129,7 +129,7 @@ export const spelregels = [
     titel: 'Circle of Death Extreme',
     spelers: '3-10 spelers',
     duur: '45 min',
-    zwaarte: 'Zatlap',
+    zwaarte: 'Morsdood',
     intro: 'Drie open cirkels. Raad rood of zwart: hoe dieper de ring, hoe meer slokken.',
     nodig: '1 boek kaarten zonder jokers, per speler een glas, 1 vol pintje in het midden.',
     delen: [
