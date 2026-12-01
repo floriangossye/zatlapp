@@ -42,7 +42,7 @@ const pips = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}
 const games = () => [
   {id:'play-three', title:'3-man', meta:'3-10 spelers · Dorstig zijn!', chip:game?'Verder spelen':'', tone:'active', art:'3-man', feature:true},
   {id:'play-piet', title:'Pietjesbak', meta:'3-6 spelers · Opt gemak dobbelen!', chip:piet?'Verder spelen':'Nieuw', tone:piet?'active':'', art:'Pietjesbak'},
-  H.RACES.length?{id:'play-race', title:'Paardenrace', meta:'3-10 spelers · Gokken op je paard!', chip:paard?'Verder spelen':'Nieuw', tone:paard?'active':'', art:'Paardenrace'}:{title:'Paardenrace', meta:'3-10 spelers · Gokken op je paard!', chip:'Binnenkort beschikbaar', art:'Paardenrace'},
+  H.RACES.length?{id:'play-race', title:'Japanese Horse Racing', meta:'3-10 spelers · Gokken op je paard!', chip:paard?'Verder spelen':'Nieuw', tone:paard?'active':'', art:'Paardenrace'}:{title:'Japanese Horse Racing', meta:'3-10 spelers · Gokken op je paard!', chip:'Binnenkort beschikbaar', art:'Paardenrace'},
   {title:'\'t Voil halfuurken', meta:'4-20 spelers · Genant vettig!', chip:'Binnenkort beschikbaar', art:'Voil halfuurken'},
 ];
 function gameCard(g) {
@@ -66,7 +66,7 @@ function renderHub() {
 function returningCard() {
   const days=Math.round((new Date().setHours(0,0,0,0)-new Date(returning.savedAt).setHours(0,0,0,0))/864e5);
   const when=days===1?'Gisteren':days<7?`${days} dagen geleden`:'Vorige keer';
-  const running=[game&&'3-man',piet&&piet.phase!=='done'&&'Pietjesbak',paard&&'Paardenrace'].filter(Boolean);
+  const running=[game&&'3-man',piet&&piet.phase!=='done'&&'Pietjesbak',paard&&'Japanese Horse Racing'].filter(Boolean);
   const note=running.length?` · ${running.join(' en ')} ${running.length>1?'liepen':'liep'} nog`:` · ${players.length} spelers`;
   return `<section class="returning" aria-labelledby="returning-title"><h2 class="z-h3" id="returning-title">Zelfde spelers als vorige keer?</h2><p class="z-caption">${when}${note}</p><ul class="returning__players" aria-label="Spelers">${players.map(p=>`<li>${avatar(p)}<span class="sr-only">${escape(p)}</span></li>`).join('')}</ul><div class="returning__actions"><button class="z-button z-button--primary" id="same-players">Verder spelen</button><button class="z-button z-button--secondary" id="new-players">Nieuwe groep</button></div></section>`;
 }
@@ -414,7 +414,7 @@ function renderRace() {
     controls=`<button class="z-button z-button--primary z-button--wide" id="race-start"${missing.length?' disabled':''}>${missing.length?wait:'Start de race'}</button><div class="under-roll"><button class="z-button z-button--text" id="race-skip">Andere race</button></div>`;
   } else if(s.phase==='race'){
     title='En ze zijn weg!';
-    screenHtml=`<div class="z-race-screen z-race-screen--playing"><iframe class="z-race-screen__video" src="${H.embedUrl(race)}" title="Paardenrace, ${label}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="z-race-screen__mask">Race ${s.pos+1} · ${race.horses} paarden</div></div>`;
+    screenHtml=`<div class="z-race-screen z-race-screen--playing"><iframe class="z-race-screen__video" src="${H.embedUrl(race)}" title="Japanese Horse Racing, ${label}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="z-race-screen__mask">Race ${s.pos+1} · ${race.horses} paarden</div></div>`;
     body=`<ol class="race-bets">${s.players.map(raceRow).join('')}</ol>`;
     controls=`<p class="z-caption race-hint" aria-live="polite">${raceOver?'Over de finish? Tijd voor de uitslag.':'Start de video niet vanzelf? Tik erop.'}</p><button class="z-button ${raceOver?'z-button--primary':'z-button--secondary'} z-button--wide" id="race-finish">Uitslag tonen</button>`;
   } else {
@@ -425,9 +425,9 @@ function renderRace() {
     controls=`<button class="z-button z-button--primary z-button--wide" id="race-next">Volgende race</button>`;
   }
   $('#app').innerHTML=`<section class="play-screen race-screen">
-  ${playTop('Paardenrace')}
+  ${playTop('Japanese Horse Racing')}
   <div class="race-layout">
-    <p class="turn"><span class="z-caption"><span class="turn__game">Paardenrace · </span>${label}</span><span class="z-h1">${title}</span></p>
+    <p class="turn"><span class="z-caption"><span class="turn__game">Japanese Horse Racing · </span>${label}</span><span class="z-h1">${title}</span></p>
     ${screenHtml}
     ${body}
     <div class="roll-controls">${controls}</div>

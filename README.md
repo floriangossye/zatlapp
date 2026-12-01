@@ -111,9 +111,9 @@ Regels in `public/pietjesbak.js` (puur, getest in `tests/pietjesbak.test.js`), s
 - De winnaar van een ronde begint de volgende. Wie eerst op 0 staat wint; wie de meeste overhoudt trakteert.
 - Echte dobbelstenen: worpen ingeven, de app houdt de streepjes bij.
 
-## Paardenrace
+## Japanese Horse Racing
 
-Geanimeerde Japanse paardenraces (Japan World Cup) op YouTube kijken en slokken inzetten. Regels in `public/paardenrace.js` (puur, getest in `tests/paardenrace.test.js`), scherm in `public/app.js`. Ontwerp in Figma: 📱 Patterns › *Mobile/Paardenrace/…*, componenten *Step button*, *Stepper*, *Bet row*, *Race screen* (🧩 Components › Molecules/Paardenrace) en *Game art · Game=Paardenrace*.
+Het spel *Japanese Horse Racing* (code: paardenrace): geanimeerde Japanse paardenraces (Japan World Cup) op YouTube kijken en slokken inzetten. Regels in `public/paardenrace.js` (puur, getest in `tests/paardenrace.test.js`), scherm in `public/app.js`. Ontwerp in Figma: 📱 Patterns › *Mobile/Paardenrace/…*, componenten *Step button*, *Stepper*, *Bet row*, *Race screen* (🧩 Components › Molecules/Paardenrace) en *Game art · Game=Paardenrace*.
 
 - Iedereen kiest een paardnummer (zadeldoek) en zet 1 tot 5 slokken in. Juist: deel het dubbele uit. Fout: drink je inzet.
 - **Geen YouTube API.** De video staat in een gewone `youtube-nocookie`-embed (CSP `frame-src`). De app vraagt nooit iets op bij YouTube.
