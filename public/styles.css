@@ -171,3 +171,15 @@ summary{cursor:pointer;font:var(--text-label);color:var(--color-text-accent);min
 .returning__actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--spacing-12)}
 .turn__game{display:none}
 @media(max-width:899px){.play-top h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.play-top{grid-template-columns:auto 1fr}.turn__game{display:inline}}
+/* Paardenrace: één kolom, ook op desktop. */
+.race-layout{display:grid;gap:var(--spacing-16);max-width:460px;margin:0 auto}
+.race-layout .turn{margin:var(--spacing-8) 0 0}
+.bets{display:grid;gap:var(--spacing-4)}
+.bets__head{display:flex;justify-content:flex-end;gap:var(--spacing-12);margin:0;padding:0 var(--spacing-12);font:var(--text-caption);color:var(--color-text-secondary)}
+.bets__head span{width:100px;text-align:center}
+.bets__list,.race-bets{display:grid;gap:var(--spacing-4);margin:0;padding:0;list-style:none}
+.race-layout .results{margin:0}
+.race-layout .roll-controls{display:grid;gap:var(--spacing-8)}
+.race-hint{text-align:center;margin:0}
+.race-layout .seats-edit{text-align:center}
+.race-layout .under-roll{justify-content:center;margin-top:0}
