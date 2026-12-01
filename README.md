@@ -134,7 +134,7 @@ Een aparte sectie op de hub met de regels van drankspelletjes met een boek kaart
 
 ## Feeling lucky
 
-Een smalle rij *Feeling lucky* onder de titel van de hub opent een dialoog: kies een zwaarte (Rustig, Bien Cuit, Morsdood), zet *Boek kaarten bij de hand* aan of uit en druk op **Kies een spel**. De app kiest willekeurig een spel van die zwaarte, nooit twee keer na elkaar hetzelfde. Een app-spel krijgt **Spelen**, een kaartspel **Regels lezen**. **Ander spel** kiest opnieuw.
+Een smalle rij *Feeling Lucky?* onder de titel van de hub opent een dialoog: kies een zwaarte (Rustig, Bien Cuit, Morsdood), zet *Boek kaarten bij de hand* aan of uit en druk op **Kies een spel**. De app kiest willekeurig een spel van die zwaarte, nooit twee keer na elkaar hetzelfde. Een app-spel krijgt **Spelen**, een kaartspel **Regels lezen**. **Ander spel** kiest opnieuw.
 
 | Zwaarte | Zonder kaarten | Met een boek kaarten erbij |
 | --- | --- | --- |

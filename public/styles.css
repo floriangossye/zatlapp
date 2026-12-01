@@ -23,9 +23,7 @@ main{max-width:1100px;margin:0 auto;padding:var(--spacing-16) var(--spacing-16) 
 .lucky-row:hover{background:var(--color-surface-card)}
 .lucky-row:active{background:var(--color-surface-sunken)}
 .lucky-row__icon{display:grid;place-items:center;flex-shrink:0;width:36px;height:36px;border-radius:var(--radius-full);background:var(--color-game-table);color:var(--color-text-primary)}
-.lucky-row__text{display:grid;gap:var(--spacing-2);flex:1;min-width:0}
-.lucky-row__title{font:var(--text-body-strong)}
-.lucky-row__hint{font:var(--text-caption);color:var(--color-text-secondary)}
+.lucky-row__title{flex:1;min-width:0;font:var(--text-body-strong)}
 .lucky-row__go{font:var(--text-h3);color:var(--color-text-accent)}
 .lucky{display:grid;gap:var(--spacing-16)}
 .lucky__pick{display:grid;gap:var(--spacing-4);padding:var(--spacing-12);border-radius:var(--radius-m);background:var(--color-surface-sunken)}
@@ -46,7 +44,6 @@ main{max-width:1100px;margin:0 auto;padding:var(--spacing-16) var(--spacing-16) 
 .play-top h1{text-wrap:balance}
 .play-top__actions{display:flex}
 .play-divider{margin-top:var(--spacing-4)}
-.turn__game{display:none} /* the game name sits in the top bar now */
 .turn{text-align:center;margin:var(--spacing-8) 0}
 .turn .z-h1{display:block}
 .seats{display:flex;gap:var(--spacing-4);overflow-x:auto;list-style:none;margin:var(--spacing-16) calc(-1 * var(--spacing-16)) 0;padding:var(--spacing-4) var(--spacing-16) var(--spacing-8);scrollbar-width:none}
@@ -196,7 +193,6 @@ summary{cursor:pointer;font:var(--text-label);color:var(--color-text-accent);min
 .race-layout .results{margin:0}
 .race-layout .roll-controls{display:grid;gap:var(--spacing-8)}
 .race-hint{text-align:center;margin:0}
-.race-layout .seats-edit{text-align:center}
 .race-layout .under-roll{justify-content:center;margin-top:0}
 /* Groot videoscherm: op de gsm van rand tot rand, op desktop breder dan de rest. */
 .race-layout--wide{max-width:960px}

@@ -447,7 +447,7 @@ function renderRace() {
   $('#app').innerHTML=`<section class="play-screen race-screen">
   ${playTop('Japanese Horse Racing')}
   <div class="race-layout${wide?' race-layout--wide':''}">
-    <p class="turn"><span class="z-caption"><span class="turn__game">Japanese Horse Racing · </span>${label}</span><span class="z-h1">${title}</span></p>
+    <p class="turn"><span class="z-caption">${label}</span><span class="z-h1">${title}</span></p>
     ${screenHtml}
     ${body}
     <div class="roll-controls">${controls}</div>
