@@ -43,6 +43,7 @@ Ook nooit: *Ongeldig…*, *Fout:* zonder uitleg, *OK* op een knop, *klik hier*.
 | Placeholder | Een voorbeeld, nooit de enige uitleg | bv. Lotte | Typ hier een naam |
 | Toast | Kort, verleden tijd, wat er gebeurde. Bij een reset: knop Terugzetten | Bewaren lukt niet in deze browser. Je kunt wel verder spelen. | Error: localStorage |
 | aria-label | Klopt los gelezen, beschrijft de actie | Iemand toevoegen | + |
+| Sublabel, ondertitel | Alleen als het iets zegt wat de titel niet zegt: een getal, een status, een gevolg. Nooit uitleggen wat de knop of rij doet | 3-10 spelers · Dorstig zijn! | Feeling Lucky? · Geen idee? De app kiest een spel. |
 
 ## Vorm
 
@@ -50,4 +51,6 @@ Ook nooit: *Ongeldig…*, *Fout:* zonder uitleg, *OK* op een knop, *klik hier*.
 - **Cijfers:** altijd als cijfer in de interface (3 slokken, 9 streepjes, 3-10 spelers).
 - **Uitroepteken:** alleen bij spelmomenten (Smijten!, Gewonnen!), nooit bij fouten.
 - **Eén begrip, één woord:** kies uit de woordenlijst en wijk niet af.
+- **Elke regel verdient zijn plek:** schrap tekst die herhaalt of uitlegt wat de titel, het icoon of de knop al zegt. Twijfel je, laat weg.
+- **Namen:** *Feeling Lucky?* is een vaste naam en houdt zijn hoofdletters en vraagteken.
 - **Belangrijkste eerst:** de naam of het getal dat telt staat vooraan (Lotte, neem 2 slokken.).

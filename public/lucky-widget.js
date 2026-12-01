@@ -16,8 +16,8 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(settings)); } c
 const die = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.6" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.6" fill="currentColor"/></svg>';
 
 // A slim row on the hub; the controls live in a dialog, so the hub stays calm.
-export const luckyMarkup = () => `<button class="lucky-row" id="lucky-open" aria-haspopup="dialog"><span class="lucky-row__icon">${die}</span><span class="lucky-row__text"><span class="lucky-row__title">Feeling lucky</span><span class="lucky-row__hint">Geen idee? De app kiest een spel.</span></span><span class="lucky-row__go" aria-hidden="true">›</span></button>
-<dialog id="lucky-dialog" class="lucky-dialog" aria-labelledby="lucky-title"><form method="dialog" class="dialog-head"><h2 class="z-h2" id="lucky-title">Feeling lucky</h2><button class="z-button z-button--text" aria-label="Sluiten">✕</button></form><div class="lucky" id="lucky"></div></dialog>`;
+export const luckyMarkup = () => `<button class="lucky-row" id="lucky-open" aria-haspopup="dialog"><span class="lucky-row__icon">${die}</span><span class="lucky-row__title">Feeling Lucky?</span><span class="lucky-row__go" aria-hidden="true">›</span></button>
+<dialog id="lucky-dialog" class="lucky-dialog" aria-labelledby="lucky-title"><form method="dialog" class="dialog-head"><h2 class="z-h2" id="lucky-title">Feeling Lucky?</h2><button class="z-button z-button--text" aria-label="Sluiten">✕</button></form><div class="lucky" id="lucky"></div></dialog>`;
 
 // el: the #lucky body inside the dialog from luckyMarkup(). play(id): start an app game ('3-man', 'pietjesbak', 'paardenrace').
 export function mountLucky(el, {raceAvailable = true, play}) {
