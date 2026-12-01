@@ -115,7 +115,9 @@ Regels in `public/pietjesbak.js` (puur, getest in `tests/pietjesbak.test.js`), s
 
 Het spel *Japanese Horse Racing* (code: paardenrace): geanimeerde Japanse paardenraces (Japan World Cup) op YouTube kijken en slokken inzetten. Regels in `public/paardenrace.js` (puur, getest in `tests/paardenrace.test.js`), scherm in `public/app.js`. Ontwerp in Figma: 📱 Patterns › *Mobile/Paardenrace/…*, componenten *Step button*, *Stepper*, *Bet row*, *Race screen* (🧩 Components › Molecules/Paardenrace) en *Game art · Game=Paardenrace*.
 
-- Iedereen kiest een paardnummer (zadeldoek) en zet 1 tot 5 slokken in. Juist: deel het dubbele uit. Fout: drink je inzet.
+- Eerst **Paarden bekijken**: de voorstelling van de paarden uit dezelfde compilatie (`intro` per race).
+- Daarna kiest iedereen **om beurt**, in een nieuwe willekeurige volgorde per race, een paardnummer (zadeldoek) en 1 tot 5 slokken. Elk paard één keer; pas als alle paarden gekozen zijn, komt een paard opnieuw vrij. Juist: deel je inzet uit maal 2 (eerste kiezer) tot maal 3 (laatste kiezer), halve slokken naar boven. Fout: drink je inzet.
+- Het videovak loopt op de gsm van rand tot rand en is op desktop tot 960 px breed. *Volledig scherm* legt het over het hele scherm zonder de video te herladen.
 - **Geen YouTube API.** De video staat in een gewone `youtube-nocookie`-embed (CSP `frame-src`). De app vraagt nooit iets op bij YouTube.
 - De races staan in een vaste lijst `RACES`: 30 geanimeerde races uit de Japan World Cup-compilaties (deel 1, 2 en 3). Per race: video-id, startseconde (paarden in de boxen), finishseconde (uitslagbord verschijnt), aantal paarden en het winnende nummer van dat bord. De app kiest ze in willekeurige volgorde en begint opnieuw als alles gezien is.
 - Tegen spoilers: de video laadt pas na de inzetten, een balk verbergt de YouTube-titel, de video stopt 4 seconden nadat het uitslagbord verschijnt en verdwijnt bij de uitslag.
