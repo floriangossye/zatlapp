@@ -51,7 +51,15 @@ De hosting is nog niet geactiveerd vanuit deze checkout: aanmelden en het juiste
 
 ## Spelers
 
-3-man kan direct starten met alleen het aantal spelers (3–10). De app gebruikt dan Speler 1, Speler 2, enzovoort, volgens de zitvolgorde. Namen toevoegen blijft optioneel via **Namen toevoegen**. De gekozen spelers en de partij blijven lokaal bewaard; een andere groep start een nieuwe partij.
+3-man kan direct starten met alleen het aantal spelers (3–10). De app gebruikt dan Speler 1, Speler 2, enzovoort, volgens de zitvolgorde. Namen toevoegen blijft optioneel via **Namen toevoegen**. De gekozen spelers en de stand van elk spel blijven lokaal bewaard.
+
+## Spel beheren
+
+- **Opnieuw spelen** (bovenaan in elk spel): worpen en rollen terug naar het begin, de spelers blijven.
+- **Spelers wijzigen tijdens een spel:** 3-man speelt verder (beurt en 3-man blijven, wie vertrekt verliest zijn rol). Pietjesbak vraagt eerst of je opnieuw wilt starten.
+- **Alles wissen** (onderaan in Spelers): spelers en de stand van elk spel weg.
+- **Nieuwe avond:** na 12 uur zonder spelen vraagt de hub *Zelfde spelers als vorige keer?* met Verder spelen of Nieuwe groep.
+- Na elke reset kun je 5 seconden lang **Terugzetten**.
 
 ## Regels in deze POC
 
@@ -107,7 +115,7 @@ Digitale worpen gebruiken twee CSS-kubussen met zes vaste vlakken. Ze tuimelen o
 
 ## Lokale gegevens
 
-Namen en de huidige partij worden bewaard onder `zatlapp.v1` in `localStorage`, op één toestel/browser. Er zijn geen accounts, analytics of serverrequests voor spelgegevens. Lettertypes worden geladen via Google Fonts, met systeemfonts als fallback. Geblokkeerde opslag geeft een melding en laat spelen in het geheugen toe. Een wijziging in namen of spelersvolgorde begint een nieuwe partij. Nieuwe partij wist alleen worpen en rolstatus; spelers blijven bewaard. Worp terug bewaart maximaal 50 stappen in het geheugen, tot herladen. Namen worden als tekst ontsmet voor weergave.
+Namen, de stand van elk spel en het tijdstip van de laatste wijziging worden bewaard onder `zatlapp.v1` in `localStorage`, op één toestel/browser. Er zijn geen accounts, analytics of serverrequests voor spelgegevens. Lettertypes worden geladen via Google Fonts, met systeemfonts als fallback. Geblokkeerde opslag geeft een melding en laat spelen in het geheugen toe. Opnieuw spelen wist alleen worpen en rolstatus; spelers blijven bewaard. Worp terug bewaart maximaal 50 stappen in het geheugen, tot herladen. Namen worden als tekst ontsmet voor weergave.
 
 ## Verificatie
 

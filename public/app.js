@@ -1,12 +1,14 @@
 import {animateDice} from './dice.js';
 import {gameArt} from './ds/game-art.js';
-import {freshGame, resolveRoll, randomDie, playersFromCount, threeManRoleEvent, MIN_PLAYERS, MAX_PLAYERS} from './game.js';
+import {freshGame, resolveRoll, randomDie, playersFromCount, threeManRoleEvent, withPlayers, MIN_PLAYERS, MAX_PLAYERS} from './game.js';
 import * as P from './pietjesbak.js';
 import {spelregels, metaLine, findSpelregel} from './spelregels.js';
 const $ = s => document.querySelector(s);
 const KEY = 'zatlapp.v1';
 let players = [], game = null, undoStack = [], screen = 'hub', manual = false, rolling = false;
 let piet = null, pietHistory = [], crewTarget = 'three';
+const RETURNING_AFTER = 12*60*60*1000; // after 12 hours away, ask whether the same players are back
+let returning = null; // {when, players} while the hub asks 'Zelfde spelers als vorige keer?'
 try {
   const saved = JSON.parse(localStorage.getItem(KEY));
   if (saved && Array.isArray(saved.players)) {
@@ -14,12 +16,22 @@ try {
     const g = saved.game;
     if (g && Array.isArray(g.players) && JSON.stringify(g.players) === JSON.stringify(players) && players.length >= MIN_PLAYERS && Number.isInteger(g.turn) && g.turn >= 0 && g.turn < players.length && (g.threeMan === null || players.includes(g.threeMan)) && [1,2].includes(g.multiplier) && Number.isInteger(g.rolls) && g.rolls >= 0 && (!g.last || [g.last.a,g.last.b].every(n=>Number.isInteger(n)&&n>=1&&n<=6) && Array.isArray(g.last.events) && g.last.events.every(e=>typeof e.title==='string'&&typeof e.text==='string'))) game = g;
     if (P.isValidPietjesbak(saved.pietjesbak, players)) piet = saved.pietjesbak;
+    if (players.length && Number.isFinite(saved.savedAt) && Date.now() - saved.savedAt > RETURNING_AFTER) returning = {savedAt: saved.savedAt};
   }
 } catch { /* Storage can be unavailable; play still works in memory. */ }
 if(game?.last)game.last.events=game.last.events.map(e=>e.type==='role'?threeManRoleEvent(game.last.player,game.multiplier):e.type==='free'?{...e,title:'Geen opdracht.',text:''}:e);
 const escape = text => String(text).replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-function save() { try {localStorage.setItem(KEY, JSON.stringify({players,game,pietjesbak:piet}));} catch { toast('Bewaren lukt niet in deze browser. Je kunt wel verder spelen.');} }
-function toast(text) { $('#toast').textContent = text; $('#toast').classList.add('show'); clearTimeout(toast.timer); toast.timer=setTimeout(()=>$('#toast').classList.remove('show'),4000); }
+function save() { try {localStorage.setItem(KEY, JSON.stringify({players,game,pietjesbak:piet,savedAt:Date.now()}));} catch { toast('Bewaren lukt niet in deze browser. Je kunt wel verder spelen.');} }
+function toast(text, action) {
+  const el=$('#toast');el.textContent=text;
+  if(action){const b=document.createElement('button');b.className='toast__action';b.textContent=action.label;b.onclick=()=>{el.classList.remove('show');action.run();};el.append(' ',b);}
+  el.classList.toggle('has-action',!!action);el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),action?5000:4000);
+}
+// Every reset can be taken back for a few seconds: a snapshot of everything that was wiped.
+const snapshot=()=>structuredClone({players,game,piet,undoStack,pietHistory});
+function offerRestore(text, before) {
+  toast(text,{label:'Terugzetten',run:()=>{({players,game,piet,undoStack,pietHistory}=before);save();render();}});
+}
 const initials = name => escape(/^Speler (\d+)$/.exec(name)?.[1] || name.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase());
 function avatar(name, state='') {return `<span class="z-avatar${state?` z-avatar--${state}`:''}" aria-hidden="true">${initials(name)}</span>`;}
 const pips = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
@@ -35,12 +47,24 @@ function rulesRow(r) {
   return `<li><a class="z-rules-row" href="#spelregels/${r.id}"><span class="z-rules-row__text"><span class="z-rules-row__title">${r.titel}</span><span class="z-rules-row__meta">${metaLine(r)}</span></span><span class="z-rules-row__go">Lezen <span aria-hidden="true">›</span></span></a></li>`;
 }
 function renderHub() {
-  $('#app').innerHTML = `<section class="hub"><h1 class="z-display">Wat spelen we vanavond?</h1><div class="hub-lists"><section aria-labelledby="games-title"><h2 class="sr-only" id="games-title">Spellen</h2><ul class="games">${games().map(gameCard).join('')}</ul></section>
+  $('#app').innerHTML = `<section class="hub"><h1 class="z-display">Wat spelen we vanavond?</h1>${returning?returningCard():''}<div class="hub-lists"><section aria-labelledby="games-title"><h2 class="sr-only" id="games-title">Spellen</h2><ul class="games">${games().map(gameCard).join('')}</ul></section>
   <div class="z-divider rules-divider" aria-hidden="true"><svg viewBox="96 0 128 26"><use href="/ds/ornaments.svg#whip" width="320" height="26"/></svg></div>
   <section class="rules-section" aria-labelledby="rules-index-title"><div class="rules-section__head">${gameArt['Zatkaart']}<div><h2 class="z-h2" id="rules-index-title">Kaartspelen</h2><p class="z-caption">Spelregels voor drankspelletjes met een boek kaarten.</p></div></div><ul class="rules-index">${spelregels.map(rulesRow).join('')}</ul></section></div></section>`;
+  if(returning){
+    $('#same-players').onclick=()=>{returning=null;renderHub();};
+    $('#new-players').onclick=()=>{const before=snapshot();returning=null;wipeAll();offerRestore('Alles gewist.',before);openCrew();};
+  }
   $('#play-three').onclick = () => { crewTarget='three'; if(players.length < MIN_PLAYERS)openCrew(); else startGame(); };
   $('#play-piet').onclick = () => { crewTarget='piet'; if(players.length < MIN_PLAYERS)openCrew(); else startPiet(); };
 }
+function returningCard() {
+  const days=Math.round((new Date().setHours(0,0,0,0)-new Date(returning.savedAt).setHours(0,0,0,0))/864e5);
+  const when=days===1?'Gisteren':days<7?`${days} dagen geleden`:'Vorige keer';
+  const running=[game&&'3-man',piet&&piet.phase!=='done'&&'Pietjesbak'].filter(Boolean);
+  const note=running.length?` · ${running.join(' en ')} ${running.length>1?'liepen':'liep'} nog`:` · ${players.length} spelers`;
+  return `<section class="returning" aria-labelledby="returning-title"><h2 class="z-h3" id="returning-title">Zelfde spelers als vorige keer?</h2><p class="z-caption">${when}${note}</p><ul class="returning__players" aria-label="Spelers">${players.map(p=>`<li>${avatar(p)}<span class="sr-only">${escape(p)}</span></li>`).join('')}</ul><div class="returning__actions"><button class="z-button z-button--primary" id="same-players">Verder spelen</button><button class="z-button z-button--secondary" id="new-players">Nieuwe groep</button></div></section>`;
+}
+function wipeAll(){players=[];game=null;piet=null;undoStack=[];pietHistory=[];save();if(screen!=='hub'){clearHash();screen='hub';}render();}
 function startChosen() {crewTarget==='piet'?startPiet():startGame();}
 function startGame() {if(!game)game=freshGame(players);if(screen!=='game')manual=false;screen='game';pushHash('#3-man');render();save();window.scrollTo({top:0,behavior:'smooth'});}
 function die(value, index, extra='') {
@@ -58,22 +82,25 @@ function seat(p,i) {
   const note = three ? (game.multiplier===2?'Dubbel 3-man':'3-man') : current ? 'Aan de beurt' : '';
   return `<li class="z-player-row${current?' z-player-row--current':''}${three?' z-player-row--three-man':''}"${current?' aria-current="true"':''}>${avatar(p, current&&!three?'current':state)}<span class="z-player-row__text"><span class="z-player-row__name">${escape(p)}</span><span class="z-player-row__note">${note}</span></span></li>`;
 }
+function playTop(title) {
+  return `<div class="play-top"><button class="z-button z-button--text" id="back-hub">‹ Spellen</button><h1 class="z-h3">${title}</h1><div class="play-top__actions"><button class="z-button z-button--text" id="show-rules">Spelregels</button><button class="z-button z-button--text" id="new-game">Opnieuw spelen</button></div></div>`;
+}
 function renderGame() {
   const last = game.last, current = game.players[game.turn];
   const controls = manual
     ? `<form id="manual-form"><div class="manual-inputs"><div class="z-field"><label class="z-field__label" for="die-a">Eerste dobbelsteen</label><select class="z-field__input" id="die-a">${[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('')}</select></div><span aria-hidden="true">+</span><div class="z-field"><label class="z-field__label" for="die-b">Tweede dobbelsteen</label><select class="z-field__input" id="die-b">${[1,2,3,4,5,6].map(n=>`<option>${n}</option>`).join('')}</select></div></div><button class="z-button z-button--primary z-button--wide" type="submit">Worp ingeven</button></form>`
     : `<button class="z-button z-button--primary z-button--wide" id="roll-button">Smijten!</button>`;
   $('#app').innerHTML = `<section class="play-screen">
-  <div class="play-top"><button class="z-button z-button--text" id="back-hub">‹ Spellen</button><h1 class="z-h3">3-man</h1><button class="z-button z-button--text rules" id="show-rules">Spelregels</button></div>
+  ${playTop('3-man')}
   <div class="play-layout">
     <div class="roll-col">
-      <p class="turn"><span class="z-caption">${last?'Aan de beurt':'Wie smijt eerst?'}</span><span class="z-h1">${escape(current)}</span></p>
-      <div class="z-arch"><div class="dice-stage ${rolling?'rolling':''}" id="dice-stage">${die(last?.a||3,0)}${die(last?.b||1,1)}</div></div>
+      <p class="turn"><span class="z-caption"><span class="turn__game">3-man · </span>${last?'Aan de beurt':'Wie smijt eerst?'}</span><span class="z-h1">${escape(current)}</span></p>
+      <div class="z-bak"><div class="z-bak__felt"><div class="dice-stage ${rolling?'rolling':''}" id="dice-stage">${die(last?.a||3,0)}${die(last?.b||1,1)}</div></div></div>
       <div class="results" aria-live="polite" aria-atomic="true">${last?last.events.map(resultLine).join(''):'<p class="z-caption">Smijt om te beginnen.</p>'}</div>
       <div class="roll-controls">${controls}<div class="under-roll"><button class="z-button z-button--text" id="toggle-manual">${manual?'Smijten op de gsm':'Echte dobbelstenen?'}</button><button class="z-button z-button--text" id="undo-button" ${undoStack.length?'':'disabled'}>↶ Oeps, terug</button></div></div>
       <div class="status ${game.threeMan?'has-three-man':''}" aria-label="3-man-status">${game.threeMan?avatar(game.threeMan,'three-man'):'<span class="z-avatar" aria-hidden="true">3</span>'}<div class="status__text"><b>${game.threeMan?escape(game.threeMan):'Nog niemand gesjareld'}</b><span>${game.threeMan?(game.multiplier===2?'Dubbel 3-man · telkens twee slokken':'Drinkt mee bij elke drie'):'Wie 2 en 1 smijt, hangt eraan.'}</span></div>${game.threeMan?`<span class="z-chip z-chip--role">×${game.multiplier}</span>`:''}</div>
     </div>
-    <aside class="seats-col" aria-label="Spelers"><ol class="seats">${game.players.map(seat).join('')}</ol><div class="seats-edit"><button class="z-button z-button--text" id="edit-crew">Spelers aanpassen</button><button class="z-button z-button--text" id="new-game">Nieuwe partij</button></div></aside>
+    <aside class="seats-col" aria-label="Spelers"><ol class="seats">${game.players.map(seat).join('')}</ol><div class="seats-edit"><button class="z-button z-button--text" id="edit-crew">Spelers aanpassen</button></div></aside>
   </div></section>`;
   $('#back-hub').onclick=goHub;
   $('#show-rules').onclick=()=>$('#rules-dialog').showModal();
@@ -156,44 +183,60 @@ function routeFromHash(initial = false) {
   navPushed = !initial && !!location.hash && (fromHub || navPushed); // a direct link has no hub entry to go back to
 }
 window.addEventListener('hashchange', () => routeFromHash());
-function openReset(){$('#reset-text').textContent=screen==='piet'?'Alle streepjes staan terug op 9. De spelers blijven.':'Worpen en 3-man worden gewist. De spelers blijven.';$('#reset-dialog').showModal();}
+let onConfirm=null;
+function confirmStep({title,text,confirm,run}){$('#confirm-title').textContent=title;$('#confirm-text').textContent=text;$('#confirm-action').textContent=confirm;onConfirm=run;$('#confirm-dialog').showModal();}
+function restart(){const before=snapshot();if(screen==='piet'){piet=P.freshPietjesbak(players);pietHistory=[];}else{game=freshGame(players);undoStack=[];}save();render();offerRestore('Opnieuw begonnen.',before);}
+function openReset(){if(rolling)return;confirmStep({title:'Opnieuw spelen?',text:screen==='piet'?'Alle streepjes staan terug op 9. De spelers blijven.':'Worpen en 3-man worden gewist. De spelers blijven.',confirm:'Opnieuw spelen',run:restart});}
 function openCrew() {if(rolling)return;renderPlayers();$('#crew-dialog').showModal();}
 function renderPlayers() {
   const count = Math.min(MAX_PLAYERS, Math.max(MIN_PLAYERS, players.length || 4));
   $('#player-count').innerHTML = Array.from({length:MAX_PLAYERS-MIN_PLAYERS+1}, (_,i) => i+MIN_PLAYERS).map(n => `<option value="${n}" ${n===count?'selected':''}>${n} spelers</option>`).join('');
   $('#player-list').innerHTML=players.map((p,i)=>`<li class="z-player-row">${avatar(p)}<span class="z-player-row__text"><span class="z-player-row__name">${escape(p)}</span></span><span class="player-actions"><button class="z-button z-button--text" data-up="${i}" aria-label="${escape(p)} eerder aan de beurt" ${i===0?'disabled':''}>↑</button><button class="z-button z-button--text" data-remove="${i}" aria-label="${escape(p)} verwijderen">✕</button></span></li>`).join('') || '<li class="z-caption">Nog geen namen.</li>';
-  $('#roster-warning').textContent=game?'Spelers wijzigen start een nieuwe partij.':'';
+  $('#roster-warning').textContent=pietRunning()?'Met andere spelers begint Pietjesbak opnieuw. 3-man speelt verder.':game?'3-man speelt verder met de nieuwe spelers.':'';
+  $('#wipe-all').hidden=!players.length;
   $('#crew-done').textContent=players.length<MIN_PLAYERS?`Nog ${MIN_PLAYERS-players.length} ${MIN_PLAYERS-players.length===1?'speler':'spelers'} nodig`:'Alle spelers zijn er';
   $('#crew-done').disabled=players.length<MIN_PLAYERS;
   $('#crew-count').textContent=players.length;
 }
-function rosterChanged() {game=null;undoStack=[];piet=null;pietHistory=[];save();renderPlayers();if(screen!=='hub'){clearHash();screen='hub';}render();}
+// Pietjesbak with streepjes already won or lost: changing players restarts it, so ask first.
+const pietRunning=()=>!!piet&&piet.phase!=='done'&&JSON.stringify(piet)!==JSON.stringify(P.freshPietjesbak(piet.players));
+function changeRoster(next, after=()=>{}) {
+  const apply=()=>{
+    players=next;
+    game=withPlayers(game,players);undoStack=[];
+    if(piet&&JSON.stringify(piet.players)!==JSON.stringify(players)){piet=screen==='piet'&&players.length>=MIN_PLAYERS?P.freshPietjesbak(players):null;pietHistory=[];}
+    save();renderPlayers();
+    if((screen==='game'&&!game)||(screen==='piet'&&!piet)){clearHash();screen='hub';}
+    render();after();
+  };
+  if(pietRunning()&&JSON.stringify(next)!==JSON.stringify(players))confirmStep({title:'Pietjesbak opnieuw starten?',text:'Met andere spelers begint Pietjesbak opnieuw. 3-man speelt verder.',confirm:'Opnieuw starten',run:apply});
+  else apply();
+}
 const fieldError=msg=>{$('#player-error').textContent=msg;$('#add-player').classList.add('z-field--error');$('#player-name').setAttribute('aria-invalid','true');};
 $('#add-player').onsubmit=e=>{
   e.preventDefault();const input=$('#player-name'), name=input.value.trim().replace(/\s+/g,' ');$('#player-error').textContent='';$('#add-player').classList.remove('z-field--error');$('#player-name').removeAttribute('aria-invalid');
   if(!name){fieldError('Vul een naam in.');return;}
   if(players.some(p=>p.toLocaleLowerCase()===name.toLocaleLowerCase())){fieldError('Die naam staat er al bij. Kies een andere.');return;}
   if(players.length>=MAX_PLAYERS){fieldError(`Maximaal ${MAX_PLAYERS} spelers.`);return;}
-  players.push(name);input.value='';rosterChanged();input.focus();
+  changeRoster([...players,name],()=>{input.value='';input.focus();});
 };
-$('#player-list').onclick=e=>{const remove=e.target.closest('[data-remove]'),up=e.target.closest('[data-up]');if(remove){players.splice(Number(remove.dataset.remove),1);rosterChanged();}if(up){const i=Number(up.dataset.up);if(i>0){[players[i-1],players[i]]=[players[i],players[i-1]];rosterChanged();}}};
+$('#player-list').onclick=e=>{const remove=e.target.closest('[data-remove]'),up=e.target.closest('[data-up]'),next=[...players];if(remove){next.splice(Number(remove.dataset.remove),1);changeRoster(next);}if(up){const i=Number(up.dataset.up);if(i>0){[next[i-1],next[i]]=[next[i],next[i-1]];changeRoster(next);}}};
 $('#quick-start').onsubmit=e=>{
   e.preventDefault();
   let numberedPlayers;
   try {numberedPlayers=playersFromCount(Number($('#player-count').value));}
   catch(error) {toast(error.message);return;}
-  if(JSON.stringify(players)!==JSON.stringify(numberedPlayers)) {
-    players=numberedPlayers;
-    rosterChanged();
-  }
-  $('#crew-dialog').close();
-  startChosen();
+  const go=()=>{$('#crew-dialog').close();startChosen();};
+  if(JSON.stringify(players)!==JSON.stringify(numberedPlayers))changeRoster(numberedPlayers,go);
+  else go();
 };
 $('#crew-done').onclick=()=>{$('#crew-dialog').close();startChosen();};
 $('#crew-nav').onclick=openCrew;
 $('.brand').onclick=e=>{e.preventDefault();if(!rolling){clearHash();screen='hub';render();}};
-$('#cancel-reset').onclick=()=>$('#reset-dialog').close();
-$('#confirm-reset').onclick=()=>{if(rolling)return;if(screen==='piet'){piet=P.freshPietjesbak(players);pietHistory=[];}else{game=freshGame(players);undoStack=[];}save();$('#reset-dialog').close();render();};
+$('#confirm-cancel').onclick=()=>$('#confirm-dialog').close();
+$('#confirm-action').onclick=()=>{if(rolling)return;const run=onConfirm;onConfirm=null;$('#confirm-dialog').close();run?.();};
+$('#confirm-dialog').addEventListener('close',()=>{onConfirm=null;});
+$('#wipe-all').onclick=()=>confirmStep({title:'Alles wissen?',text:'De spelers en de stand van elk spel worden gewist.',confirm:'Alles wissen',run:()=>{const before=snapshot();$('#crew-dialog').close();returning=null;wipeAll();offerRestore('Alles gewist.',before);}});
 for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',e=>{if(e.target===dialog){const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close();}});
 
 // ---------- Pietjesbak ----------
@@ -266,7 +309,7 @@ function renderPiet() {
   }
   const canHold=P.canHold(s)&&!rolling;
   let controls='';
-  if(s.phase==='done') controls=`<button class="z-button z-button--primary z-button--wide" id="piet-again">Nog een partij!</button>`;
+  if(s.phase==='done') controls=`<button class="z-button z-button--primary z-button--wide" id="piet-again">Opnieuw spelen</button><div class="piet-secondary"><button class="z-button z-button--secondary z-button--wide" id="piet-hub">Naar de spellen</button></div>`;
   else if(barrage) controls=manual?manualDice(1,'Barrage ingeven'):`<button class="z-button z-button--primary z-button--wide" id="piet-roll">${escape(s.players[me])}, smijt één dobbelsteen</button>`;
   else {
     const label=s.throws===0?'Smijten!':left===1?'Laatste worp':'Nog eens smijten';
@@ -274,16 +317,16 @@ function renderPiet() {
       +`<div class="piet-secondary">${P.canStoef(s)?`<button class="z-button z-button--secondary z-button--wide" id="piet-stoef">Stoefen: nu al 1 streepje weg</button>`:''}${s.throws>0?`<button class="z-button z-button--secondary z-button--wide" id="piet-stand">Laten staan (${escape(P.scoreThrow(s.dice).label)})</button>`:''}</div>`;
   }
   $('#app').innerHTML=`<section class="play-screen piet-screen">
-  <div class="play-top"><button class="z-button z-button--text" id="back-hub">‹ Spellen</button><h1 class="z-h3">Pietjesbak</h1><button class="z-button z-button--text rules" id="show-rules">Spelregels</button></div>
+  ${playTop('Pietjesbak')}
   <div class="play-layout">
     <div class="roll-col">
-      <p class="turn"><span class="z-caption">${caption}</span><span class="z-h1">${escape(s.players[me])}</span></p>
+      <p class="turn"><span class="z-caption"><span class="turn__game">Pietjesbak · </span>${caption}</span><span class="z-h1">${escape(s.players[me])}</span></p>
       <div class="z-bak"><div class="z-bak__felt"><div class="dice-stage piet-stage${barrage?' is-barrage':''} ${rolling?'rolling':''}" id="dice-stage">${diceHtml}</div></div></div>
       <p class="z-caption hold-hint">${canHold?'Tik op een dobbelsteen om hem te laten liggen.':'&nbsp;'}</p>
       <div class="results" aria-live="polite" aria-atomic="true">${pietLines()}</div>
       <div class="roll-controls">${controls}<div class="under-roll"><button class="z-button z-button--text" id="toggle-manual"${s.phase==='done'?' hidden':''}>${manual?'Smijten op de gsm':'Echte dobbelstenen?'}</button><button class="z-button z-button--text" id="undo-button" ${pietHistory.length?'':'disabled'}>↶ Oeps, terug</button></div></div>
     </div>
-    <aside class="seats-col" aria-label="Streepjes"><ol class="score-board">${s.players.map(scoreRow).join('')}</ol><div class="seats-edit"><button class="z-button z-button--text" id="edit-crew">Spelers aanpassen</button><button class="z-button z-button--text" id="new-game">Nieuwe partij</button></div></aside>
+    <aside class="seats-col" aria-label="Streepjes"><ol class="score-board">${s.players.map(scoreRow).join('')}</ol><div class="seats-edit"><button class="z-button z-button--text" id="edit-crew">Spelers aanpassen</button></div></aside>
   </div></section>`;
   $('#back-hub').onclick=goHub;
   $('#show-rules').onclick=()=>$('#piet-rules-dialog').showModal();
@@ -291,7 +334,8 @@ function renderPiet() {
   $('#new-game').onclick=openReset;
   $('#toggle-manual').onclick=()=>{if(rolling)return;manual=!manual;renderPiet();};
   $('#undo-button').onclick=()=>{if(!rolling&&pietHistory.length){piet=pietHistory.pop();save();renderPiet();}};
-  $('#piet-again')?.addEventListener('click',()=>{piet=P.freshPietjesbak(players);pietHistory=[];save();renderPiet();});
+  $('#piet-again')?.addEventListener('click',restart);
+  $('#piet-hub')?.addEventListener('click',goHub);
   $('#piet-stoef')?.addEventListener('click',()=>pietStep(()=>P.stoef(piet)));
   $('#piet-stand')?.addEventListener('click',()=>pietStep(()=>P.stand(piet)));
   $('#piet-roll')?.addEventListener('click',()=>barrage?pietRoll([randomDie()]):pietRoll([randomDie(),randomDie(),randomDie()]));

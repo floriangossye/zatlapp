@@ -25,9 +25,10 @@
 }
 .z-button:not(:disabled):active { transform: translateY(2px); }
 .z-button:disabled { cursor: default; }
-.z-button--primary { background: var(--color-action-primary); color: var(--color-text-on-action); box-shadow: 0 3px 0 var(--color-action-primary-edge); }
+.z-button--primary { border: 0; border-bottom: var(--border-edge) solid var(--color-action-primary-edge); background: var(--color-action-primary); color: var(--color-text-on-action); }
 .z-button--primary:not(:disabled):hover { background: var(--color-action-primary-hover); }
-.z-button--primary:disabled { background: var(--color-action-disabled); color: var(--color-text-disabled); box-shadow: none; }
+.z-button--primary:not(:disabled):active { border-bottom-color: var(--color-action-primary); }
+.z-button--primary:disabled { background: var(--color-action-disabled); color: var(--color-text-disabled); border-bottom-color: var(--color-action-disabled); }
 .z-button--secondary { border-color: var(--color-border-strong); color: var(--color-text-primary); }
 .z-button--secondary:not(:disabled):hover { background: var(--color-surface-subtle); }
 .z-button--secondary:disabled { border-color: var(--color-border-subtle); color: var(--color-text-disabled); }
@@ -45,12 +46,12 @@
   background: var(--color-surface-subtle); color: var(--color-text-secondary);
   border: var(--border-subtle) solid var(--color-border-subtle);
 }
-.z-avatar--current { background: var(--color-action-primary); color: var(--color-text-on-action); border-color: var(--color-action-primary); box-shadow: 0 0 0 2px var(--color-surface-page), 0 0 0 4px var(--color-focus-ring); }
+.z-avatar--current { background: var(--color-text-primary); color: var(--color-text-on-action); border-color: var(--color-text-primary); }
 .z-avatar--three-man { background: var(--color-role-bg); color: var(--color-role-fg); border: var(--border-standard) solid var(--color-role-fg); }
 
 /* ---------- Chip · Tone=Neutral|Active|Role ---------- */
 .z-chip { display: inline-flex; align-items: center; padding: var(--spacing-4) var(--spacing-12); border-radius: var(--radius-full); font: var(--text-label); background: var(--color-surface-subtle); color: var(--color-text-secondary); white-space: nowrap; }
-.z-chip--active { background: var(--color-action-primary); color: var(--color-text-on-action); }
+.z-chip--active { background: var(--color-text-primary); color: var(--color-text-on-action); }
 .z-chip--role { background: var(--color-role-bg); color: var(--color-role-fg); }
 
 /* ---------- Die · Value=1..6 (static face; 3-man uses the 3D cube in app.css) ---------- */

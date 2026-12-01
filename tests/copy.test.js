@@ -4,7 +4,7 @@ import {readFileSync, readdirSync} from 'node:fs';
 
 // Copy foundation (design/copy.md): words that say nothing or break the word list.
 // ds.html is skipped: its Copy section shows the banned words on purpose.
-const banned = ['gewoon', 'even', 'eventjes', 'simpelweg', 'eenvoudig', 'makkelijk', 'gemakkelijk', 'natuurlijk', 'uiteraard', 'eigenlijk', 'kameroten', 'gooier', 'ongeldig', 'ongeldige', 'gij', 'ge', 'zijt', 'moogt'];
+const banned = ['gewoon', 'even', 'eventjes', 'simpelweg', 'eenvoudig', 'makkelijk', 'gemakkelijk', 'natuurlijk', 'uiteraard', 'eigenlijk', 'kameroten', 'gooier', 'ongeldig', 'ongeldige', 'gij', 'ge', 'zijt', 'moogt', 'partij'];
 const files = readdirSync('public').filter(f => /\.(js|html)$/.test(f) && f !== 'ds.html').map(f => `public/${f}`);
 
 // Only user-facing text: string literals and HTML text, not code comments.
