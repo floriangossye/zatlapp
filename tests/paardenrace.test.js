@@ -11,7 +11,11 @@ const fixed = () => 0;
 
 test('every race in the list is complete and points at a real horse', () => {
   for (const r of R.RACES) assert.ok(R.isValidRace(r), JSON.stringify(r));
-  assert.equal(new Set(R.RACES.map(r => r.video)).size, R.RACES.length, 'no video twice');
+  assert.ok(R.RACES.length >= 20, 'enough races for an evening');
+  const key = r => `${r.video}@${r.start}`;
+  assert.equal(new Set(R.RACES.map(key)).size, R.RACES.length, 'no race twice');
+  // Fragments of one compilation never overlap.
+  for (const a of R.RACES) for (const b of R.RACES) if (a !== b && a.video === b.video) assert.ok(a.finish + 4 <= b.start || b.finish + 4 <= a.start, `${a.race} / ${b.race}`);
 });
 
 test('a fresh game starts betting with 1 sip and no horse', () => {

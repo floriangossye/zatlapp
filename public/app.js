@@ -42,7 +42,7 @@ const pips = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}
 const games = () => [
   {id:'play-three', title:'3-man', meta:'3-10 spelers · Dorstig zijn!', chip:game?'Verder spelen':'', tone:'active', art:'3-man', feature:true},
   {id:'play-piet', title:'Pietjesbak', meta:'3-6 spelers · Opt gemak dobbelen!', chip:piet?'Verder spelen':'Nieuw', tone:piet?'active':'', art:'Pietjesbak'},
-  H.RACES.length?{id:'play-race', title:'Paardenrace', meta:'3-10 spelers · Japanse races, slokken inzetten', chip:paard?'Verder spelen':'Nieuw', tone:paard?'active':'', art:'Paardenrace'}:{title:'Paardenrace', meta:'3-10 spelers · Japanse races, slokken inzetten', chip:'Binnenkort beschikbaar', art:'Paardenrace'},
+  H.RACES.length?{id:'play-race', title:'Paardenrace', meta:'3-10 spelers · Gokken op je paard!', chip:paard?'Verder spelen':'Nieuw', tone:paard?'active':'', art:'Paardenrace'}:{title:'Paardenrace', meta:'3-10 spelers · Gokken op je paard!', chip:'Binnenkort beschikbaar', art:'Paardenrace'},
   {title:'\'t Voil halfuurken', meta:'4-20 spelers · Genant vettig!', chip:'Binnenkort beschikbaar', art:'Voil halfuurken'},
 ];
 function gameCard(g) {
