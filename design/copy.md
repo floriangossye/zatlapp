@@ -15,7 +15,7 @@ Kort, Vlaams en informeel, zoals iemand aan een cafétafel praat. De gsm ligt tu
 | Gebruik | Niet | Betekenis |
 | --- | --- | --- |
 | spelers | kameroten, deelnemers, vrienden | iedereen die meedoet |
-| partij | spel, sessie | één keer spelen, van start tot winnaar |
+| spel | partij, sessie | één keer spelen, van start tot winnaar. Opnieuw beginnen met dezelfde spelers is **Opnieuw spelen** |
 | smijten, smijter | gooien, gooier, werpen | dobbelen; wie aan de beurt is |
 | worp | gooi | één keer smijten |
 | slok, slokken | drankje, shot | wat je drinkt |
@@ -34,18 +34,18 @@ Ook nooit: *Ongeldig…*, *Fout:* zonder uitleg, *OK* op een knop, *klik hier*.
 
 | Element | Regel | Zo | Niet zo |
 | --- | --- | --- | --- |
-| Knop | Werkwoord of wat er gebeurt na de klik | Smijten! · Spelers aanpassen · Nieuwe partij | OK · Bevestigen · Verder |
-| Bevestigingsdialoog | Titel is de vraag, knop herhaalt de actie | Nieuwe partij? → Nieuwe partij / Annuleren | Ben je zeker? → Ja / Nee |
+| Knop | Werkwoord of wat er gebeurt na de klik | Smijten! · Spelers aanpassen · Opnieuw spelen | OK · Bevestigen · Verder |
+| Bevestigingsdialoog | Titel is de vraag, knop herhaalt de actie. Actie boven, Annuleren eronder | Opnieuw spelen? → Opnieuw spelen / Annuleren | Ben je zeker? → Ja / Nee |
 | Foutmelding | Wat ging er mis + wat nu, zonder schuld | Die naam staat er al bij. Kies een andere. | Ongeldige invoer. |
 | Disabled knop | Zeg wat er nog nodig is | Nog 2 spelers nodig | Niet genoeg spelers |
 | Lege staat | Wat komt hier + de eerste actie | Smijt om te beginnen. | Geen data. |
 | Placeholder | Een voorbeeld, nooit de enige uitleg | bv. Lotte | Typ hier een naam |
-| Toast | Kort, wat er gebeurde of wat je nog kunt | Bewaren lukt niet in deze browser. Je kunt wel verder spelen. | Error: localStorage |
+| Toast | Kort, verleden tijd, wat er gebeurde. Bij een reset: knop Terugzetten | Bewaren lukt niet in deze browser. Je kunt wel verder spelen. | Error: localStorage |
 | aria-label | Klopt los gelezen, beschrijft de actie | Iemand toevoegen | + |
 
 ## Vorm
 
-- **Zinsstijl:** alleen een hoofdletter aan het begin (Nieuwe partij, niet Nieuwe Partij).
+- **Zinsstijl:** alleen een hoofdletter aan het begin (Opnieuw spelen, niet Opnieuw Spelen).
 - **Cijfers:** altijd als cijfer in de interface (3 slokken, 9 streepjes, 3-10 spelers).
 - **Uitroepteken:** alleen bij spelmomenten (Smijten!, Gewonnen!), nooit bij fouten.
 - **Eén begrip, één woord:** kies uit de woordenlijst en wijk niet af.

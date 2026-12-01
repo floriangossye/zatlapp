@@ -46,3 +46,20 @@ export function randomDie(cryptoSource = globalThis.crypto) {
   do { cryptoSource.getRandomValues(values); } while(values[0] >= 4294967292);
   return values[0] % 6 + 1;
 }
+// Players join or leave during 3-man: the game carries on.
+// The player whose turn it was keeps it if still at the table; the 3-man role stays with its holder.
+export function withPlayers(state, players) {
+  if (!state || players.length < MIN_PLAYERS) return null;
+  const current = state.players[state.turn];
+  const keepsTurn = players.indexOf(current);
+  const turn = keepsTurn >= 0 ? keepsTurn : Math.min(state.turn, players.length - 1);
+  const keepsRole = players.includes(state.threeMan);
+  return {
+    ...structuredClone(state),
+    players: [...players],
+    turn,
+    threeMan: keepsRole ? state.threeMan : null,
+    multiplier: keepsRole ? state.multiplier : 1,
+    last: state.last && players.includes(state.last.player) ? structuredClone(state.last) : null,
+  };
+}

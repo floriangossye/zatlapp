@@ -34,6 +34,7 @@
     <p id="roster-warning" class="z-caption"></p>
     <button class="z-button z-button--primary z-button--wide" id="crew-done">Alle spelers zijn er</button>
   </details>
+  <button class="z-button z-button--text wipe-all" id="wipe-all" hidden>Alles wissen</button>
 </dialog>
 
 <dialog id="rules-dialog" aria-labelledby="rules-title">
@@ -59,9 +60,9 @@
   <details><summary>Details</summary><p>Zand van 6 is het hoogste zand. Soixante-neuf klopt elk zand, drie azen klopt alles. De winnaar van een ronde begint de volgende. Wie eerst geen streepjes meer heeft, wint; wie de meeste overhoudt, trakteert.</p></details>
 </dialog>
 
-<dialog id="reset-dialog" aria-labelledby="reset-title">
-  <h2 class="z-h2" id="reset-title">Nieuwe partij?</h2><p id="reset-text">Worpen en 3-man worden gewist. De spelers blijven.</p>
-  <div class="dialog-actions"><button class="z-button z-button--secondary" id="cancel-reset">Annuleren</button><button class="z-button z-button--primary" id="confirm-reset">Nieuwe partij</button></div>
+<dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+  <div class="confirm-dialog__content"><h2 class="z-h2" id="confirm-title">Opnieuw spelen?</h2><p id="confirm-text">Worpen en 3-man worden gewist. De spelers blijven.</p></div>
+  <div class="dialog-actions"><button class="z-button z-button--primary" id="confirm-action">Opnieuw spelen</button><button class="z-button z-button--secondary" id="confirm-cancel">Annuleren</button></div>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div><script type="module" src="/app.js"></script>
 </body></html>
