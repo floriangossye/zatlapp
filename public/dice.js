@@ -46,11 +46,12 @@ export async function animateDice(stage, values, {reducedMotion = false, selecto
       animations.push(spin);
       // Once the spin lands, only the top face may show: through the stage perspective the
       // side faces otherwise peek out next to the top face during the last hop.
-      spin.finished.then(() => {
+      // The spin's slow tail is only a few degrees, so hide them a little before it ends.
+      setTimeout(() => {
         for (const face of cube.querySelectorAll('.die-face')) {
           if (!face.classList.contains(`die-face--${values[index]}`)) face.style.visibility = 'hidden';
         }
-      }, () => {});
+      }, duration * .67 * .85);
 
       animations.push(shadow.animate([
         {transform: 'scale(1)', opacity: .22, offset: 0},
