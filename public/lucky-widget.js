@@ -17,7 +17,7 @@ const die = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
 
 // A slim row on the hub; the controls live in a dialog, so the hub stays calm.
 export const luckyMarkup = () => `<button class="lucky-row" id="lucky-open" aria-haspopup="dialog"><span class="lucky-row__icon">${die}</span><span class="lucky-row__title">Feeling Lucky?</span><span class="lucky-row__go" aria-hidden="true">›</span></button>
-<dialog id="lucky-dialog" class="lucky-dialog" aria-labelledby="lucky-title"><form method="dialog" class="dialog-head"><h2 class="z-h2" id="lucky-title">Feeling Lucky?</h2><button class="z-button z-button--text" aria-label="Sluiten">✕</button></form><div class="lucky" id="lucky"></div></dialog>`;
+<dialog id="lucky-dialog" class="lucky-dialog z-sheet" aria-labelledby="lucky-title"><form method="dialog" class="dialog-head"><h2 class="z-h2" id="lucky-title">Feeling Lucky?</h2><button class="z-button z-button--text" aria-label="Sluiten">✕</button></form><div class="lucky" id="lucky"></div></dialog>`;
 
 // el: the #lucky body inside the dialog from luckyMarkup(). play(id): start an app game ('3-man', 'pietjesbak', 'paardenrace').
 export function mountLucky(el, {raceAvailable = true, play}) {
