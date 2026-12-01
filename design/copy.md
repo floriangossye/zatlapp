@@ -34,15 +34,16 @@ Ook nooit: *Ongeldig…*, *Fout:* zonder uitleg, *OK* op een knop, *klik hier*.
 
 | Element | Regel | Zo | Niet zo |
 | --- | --- | --- | --- |
-| Knop | Werkwoord of wat er gebeurt na de klik | Smijten! · Spelers aanpassen · Opnieuw spelen | OK · Bevestigen · Verder |
-| Iconknop | Geen zichtbare tekst; de `aria-label` zegt wat er gebeurt, zoals een knoptekst | Terug naar de spellen · Spelregels · Opnieuw spelen · Spelers aanpassen | Terug · Icoon · Menu |
+| Knop | Werkwoord of wat er gebeurt na de klik | Smijten! · Spelen · Opnieuw spelen | OK · Bevestigen · Verder |
+| Iconknop | Geen zichtbare tekst; de `aria-label` zegt wat er gebeurt, zoals een knoptekst | Terug naar de spellen · Spelregels · Opnieuw spelen · Spelers, 4 · Spelers toevoegen | Terug · Icoon · Menu |
 | Bevestigingsdialoog | Titel is de vraag, knop herhaalt de actie. Actie boven, Annuleren eronder | Opnieuw spelen? → Opnieuw spelen / Annuleren | Ben je zeker? → Ja / Nee |
 | Foutmelding | Wat ging er mis + wat nu, zonder schuld | Die naam staat er al bij. Kies een andere. | Ongeldige invoer. |
 | Disabled knop | Zeg wat er nog nodig is | Nog 2 spelers nodig | Niet genoeg spelers |
 | Lege staat | Wat komt hier + de eerste actie | Smijt om te beginnen. | Geen data. |
 | Placeholder | Een voorbeeld, nooit de enige uitleg | bv. Lotte | Typ hier een naam |
 | Toast | Kort, verleden tijd, wat er gebeurde. Bij een reset: knop Terugzetten | Bewaren lukt niet in deze browser. Je kunt wel verder spelen. | Error: localStorage |
-| aria-label | Klopt los gelezen, beschrijft de actie | Iemand toevoegen | + |
+| aria-label | Klopt los gelezen, beschrijft de actie | Eén speler meer | + |
+| Badge | Het getal staat in de aria-label van de knop, de badge zelf is verborgen voor schermlezers | Spelers, 4 | 4 |
 | Sublabel, ondertitel | Alleen als het iets zegt wat de titel niet zegt: een getal, een status, een gevolg. Nooit uitleggen wat de knop of rij doet | 3-10 spelers · Dorstig zijn! | Feeling Lucky? · Geen idee? De app kiest een spel. |
 
 ## Vorm
