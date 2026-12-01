@@ -11,6 +11,9 @@ export async function animateDice(stage, values, {reducedMotion = false, selecto
   if (!dice.length || dice.some(die => typeof die.animate !== 'function')) return;
   const height = parseFloat(getComputedStyle(stage).getPropertyValue('--throw-height')) || 56;
   const animations = [];
+  // Let the browser paint the faces that .rolling just made visible before the first frame moves,
+  // so the throw does not hitch at the start on slower phones.
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   try {
     dice.forEach((die, index) => {
       const cube = die.querySelector('.die-cube');
