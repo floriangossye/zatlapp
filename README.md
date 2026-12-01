@@ -26,6 +26,7 @@ npm test
 | `public/ds/ornaments.svg` | Zweepslag-ornament (Horta) |
 | `public/ds.html` | Galerij met alle onderdelen live: `/ds.html` |
 | `public/styles.css` | Alleen layout van de app; geen eigen kleuren |
+| `design/copy.md` | Copy-foundation: stem, woordenlijst, verboden woorden en patronen voor knoppen, fouten en dialogen. `tests/copy.test.js` faalt op verboden woorden zoals *gewoon* |
 
 Een token wijzigen: pas de variabele aan in Figma en vraag Claude in het Zatlapp-project om **"sync tokens"**. Claude exporteert de variabelen via de Figma-koppeling naar `design/figma-tokens.json`, draait `npm run tokens` en opent een PR. (De Figma-variabelen-API voor automatische export bestaat alleen op Figma Enterprise.) `npm test` faalt als `tokens.css` niet meer overeenkomt met de export, als componenten een token gebruiken dat niet in Figma bestaat, of als er primitieven of losse hexkleuren in componenten staan.
 
@@ -92,9 +93,9 @@ Regels in `public/pietjesbak.js` (puur, getest in `tests/pietjesbak.test.js`), s
 - De winnaar van een ronde begint de volgende. Wie eerst op 0 staat wint; wie de meeste overhoudt trakteert.
 - Echte dobbelstenen: worpen ingeven, de app houdt de streepjes bij.
 
-## Spelregels
+## Kaartspelen
 
-Een aparte sectie op de hub met de regels van drankspelletjes met een gewoon boek kaarten: Das Boot, Paardenrace, Circle of Death, Circle of Death Extreme en Kaartjen blaas. Ze zijn **om te lezen**, niet om in de app te spelen: een lijst met "Lezen ›" in plaats van speltegels, en elke regelpagina heeft het label *Spelregels · kaartspel*.
+Een aparte sectie op de hub met de regels van drankspelletjes met een boek kaarten: Das Boot, Paardenrace, Circle of Death, Circle of Death Extreme en Kaartjen blaas. Ze zijn **om te lezen**, niet om in de app te spelen: een lijst met "Lezen ›" in plaats van speltegels, en elke regelpagina heeft het label *Spelregels · kaartspel*.
 
 - Inhoud in `public/spelregels.js`, getest in `tests/spelregels.test.js`. Elk spel volgt hetzelfde sjabloon: naam, één zin, spelers · duur · zwaarte (Rustig, Stevig, Zatlap), wat heb je nodig, genummerde stappen per deel, en eventueel een lijst met kaarten en wat ze betekenen.
 - Elk scherm behalve de hub heeft een eigen adres: `/#3-man`, `/#pietjesbak` en `/#spelregels/das-boot`. De terugknop van de gsm brengt je zo terug naar de hub in plaats van weg van de site, en je kunt een link doorsturen.

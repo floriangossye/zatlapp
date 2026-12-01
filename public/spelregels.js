@@ -1,4 +1,4 @@
-// Spelregels van drankspelletjes met een gewoon boek kaarten.
+// Spelregels van drankspelletjes met een boek kaarten.
 // Alleen om te lezen: deze spellen worden niet in de app gespeeld.
 // Elke spelregel volgt hetzelfde sjabloon, zodat de pagina's er hetzelfde uitzien:
 //   id, titel, spelers, duur, zwaarte (Rustig | Stevig | Zatlap), intro, nodig,

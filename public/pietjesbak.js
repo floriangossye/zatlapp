@@ -14,7 +14,7 @@ const pipValue = n => (n === 1 ? 100 : n === 6 ? 60 : n);
 
 /** Classify a throw of three dice. `rank` orders throws: higher beats lower. */
 export function scoreThrow(dice) {
-  if (!Array.isArray(dice) || dice.length !== 3 || !dice.every(isDie)) throw new Error('Ongeldige worp.');
+  if (!Array.isArray(dice) || dice.length !== 3 || !dice.every(isDie)) throw new Error('Een worp is 3 dobbelstenen van 1 tot 6.');
   const sorted = [...dice].sort((a, b) => a - b);
   const [a, b, c] = sorted;
   if (a === 1 && b === 1 && c === 1) return {kind: 'azen', rank: 1000, wipe: Infinity, label: 'Drie azen'};
@@ -26,7 +26,7 @@ export function scoreThrow(dice) {
 
 export function freshPietjesbak(players, {streepjes = START_STREEPJES} = {}) {
   if (!Array.isArray(players) || players.length < MIN_PLAYERS || players.length > MAX_PLAYERS) throw new Error(`Kies ${MIN_PLAYERS} tot ${MAX_PLAYERS} spelers.`);
-  if (!Number.isInteger(streepjes) || streepjes < 1 || streepjes > 30) throw new Error('Ongeldig aantal streepjes.');
+  if (!Number.isInteger(streepjes) || streepjes < 1 || streepjes > 30) throw new Error('Kies 1 tot 30 streepjes per speler.');
   return {
     players: [...players],
     start: streepjes,
@@ -61,7 +61,7 @@ export function canStoef(s) {
   return s.phase === 'turn' && s.throws === 0 && !s.stoef.includes(currentPlayer(s));
 }
 export function stoef(s) {
-  if (!canStoef(s)) throw new Error('Stoefen kan alleen vóór uw eerste worp.');
+  if (!canStoef(s)) throw new Error('Stoefen kan alleen vóór je eerste worp.');
   const n = clone(s), p = currentPlayer(s);
   n.stoef.push(p);
   n.streepjes[p] -= 1;
@@ -70,7 +70,7 @@ export function stoef(s) {
 
 export function canHold(s) { return s.phase === 'turn' && s.throws >= 1 && s.throws < s.maxThrows; }
 export function toggleHold(s, i) {
-  if (!canHold(s) || ![0, 1, 2].includes(i)) throw new Error('Hier kunt ge geen dobbelsteen laten liggen.');
+  if (!canHold(s) || ![0, 1, 2].includes(i)) throw new Error('Je kunt nu geen dobbelsteen laten liggen.');
   const n = clone(s);
   n.held[i] = !n.held[i];
   if (n.held.every(Boolean)) throw new Error('Laat er minstens één rollen.');
@@ -83,11 +83,11 @@ export function toggleHold(s, i) {
  */
 export function roll(s, values) {
   if (s.phase !== 'turn') throw new Error('Nu niet smijten.');
-  if (s.throws >= s.maxThrows) throw new Error('Geen worpen meer.');
-  if (!Array.isArray(values) || values.length !== 3) throw new Error('Ongeldige worp.');
+  if (s.throws >= s.maxThrows) throw new Error('Je worpen zijn op.');
+  if (!Array.isArray(values) || values.length !== 3) throw new Error('Een worp is 3 dobbelstenen van 1 tot 6.');
   const n = clone(s);
   n.dice = n.dice.map((d, i) => (n.throws > 0 && n.held[i] ? d : values[i]));
-  if (!n.dice.every(isDie)) throw new Error('Ongeldige dobbelsteen.');
+  if (!n.dice.every(isDie)) throw new Error('Kies 1 tot 6 ogen per dobbelsteen.');
   n.throws += 1;
   if (n.throws >= n.maxThrows) return stand(n);
   return n;
@@ -122,7 +122,7 @@ function resolveRound(n) {
 /** A tied player throws one die. */
 export function barrageRoll(s, value) {
   if (s.phase !== 'barrage') throw new Error('Geen barrage bezig.');
-  if (!isDie(value)) throw new Error('Ongeldige dobbelsteen.');
+  if (!isDie(value)) throw new Error('Kies 1 tot 6 ogen per dobbelsteen.');
   const n = clone(s), b = n.barrage;
   b.rolls[b.players[b.pos]] = value;
   b.pos += 1;

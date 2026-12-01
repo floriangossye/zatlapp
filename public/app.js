@@ -37,7 +37,7 @@ function rulesRow(r) {
 function renderHub() {
   $('#app').innerHTML = `<section class="hub"><h1 class="z-display">Wat spelen we vanavond?</h1><div class="hub-lists"><section aria-labelledby="games-title"><h2 class="sr-only" id="games-title">Spellen</h2><ul class="games">${games().map(gameCard).join('')}</ul></section>
   <div class="z-divider rules-divider" aria-hidden="true"><svg viewBox="96 0 128 26"><use href="/ds/ornaments.svg#whip" width="320" height="26"/></svg></div>
-  <section class="rules-section" aria-labelledby="rules-index-title"><div class="rules-section__head">${gameArt['Zatkaart']}<div><h2 class="z-h2" id="rules-index-title">Spelregels</h2><p class="z-caption">Kaartspelletjes met een gewoon boek kaarten. Om te lezen, niet om in de app te spelen.</p></div></div><ul class="rules-index">${spelregels.map(rulesRow).join('')}</ul></section></div></section>`;
+  <section class="rules-section" aria-labelledby="rules-index-title"><div class="rules-section__head">${gameArt['Zatkaart']}<div><h2 class="z-h2" id="rules-index-title">Kaartspelen</h2><p class="z-caption">Spelregels voor drankspelletjes met een boek kaarten.</p></div></div><ul class="rules-index">${spelregels.map(rulesRow).join('')}</ul></section></div></section>`;
   $('#play-three').onclick = () => { crewTarget='three'; if(players.length < MIN_PLAYERS)openCrew(); else startGame(); };
   $('#play-piet').onclick = () => { crewTarget='piet'; if(players.length < MIN_PLAYERS)openCrew(); else startPiet(); };
 }
@@ -73,7 +73,7 @@ function renderGame() {
       <div class="roll-controls">${controls}<div class="under-roll"><button class="z-button z-button--text" id="toggle-manual">${manual?'Smijten op de gsm':'Echte dobbelstenen?'}</button><button class="z-button z-button--text" id="undo-button" ${undoStack.length?'':'disabled'}>↶ Oeps, terug</button></div></div>
       <div class="status ${game.threeMan?'has-three-man':''}" aria-label="3-man-status">${game.threeMan?avatar(game.threeMan,'three-man'):'<span class="z-avatar" aria-hidden="true">3</span>'}<div class="status__text"><b>${game.threeMan?escape(game.threeMan):'Nog niemand gesjareld'}</b><span>${game.threeMan?(game.multiplier===2?'Dubbel 3-man · telkens twee slokken':'Drinkt mee bij elke drie'):'Wie 2 en 1 smijt, hangt eraan.'}</span></div>${game.threeMan?`<span class="z-chip z-chip--role">×${game.multiplier}</span>`:''}</div>
     </div>
-    <aside class="seats-col" aria-label="Spelers"><ol class="seats">${game.players.map(seat).join('')}</ol><div class="seats-edit"><button class="z-button z-button--text" id="edit-crew">Kameroten aanpassen</button><button class="z-button z-button--text" id="new-game">Nieuwe partij</button></div></aside>
+    <aside class="seats-col" aria-label="Spelers"><ol class="seats">${game.players.map(seat).join('')}</ol><div class="seats-edit"><button class="z-button z-button--text" id="edit-crew">Spelers aanpassen</button><button class="z-button z-button--text" id="new-game">Nieuwe partij</button></div></aside>
   </div></section>`;
   $('#back-hub').onclick=goHub;
   $('#show-rules').onclick=()=>$('#rules-dialog').showModal();
@@ -118,7 +118,7 @@ function renderRules() {
   if (!r) { screen = 'hub'; renderHub(); return; }
   $('#app').innerHTML = `<article class="rules-page" aria-labelledby="rules-page-title">
   <nav class="rules-nav"><button class="z-button z-button--text" id="rules-back">‹ Spellen</button></nav>
-  <header class="rules-hero"><p class="z-label rules-eyebrow">Spelregels · kaartspel</p><h1 class="z-h1" id="rules-page-title" tabindex="-1">${r.titel}</h1><p class="rules-intro">${r.intro}</p>
+  <header class="rules-hero"><p class="z-label rules-eyebrow">Kaartspelen</p><h1 class="z-h1" id="rules-page-title" tabindex="-1">${r.titel}</h1><p class="rules-intro">${r.intro}</p>
   <ul class="rules-meta" aria-label="Kort"><li class="z-chip">${r.spelers}</li><li class="z-chip">${r.duur}</li><li class="z-chip">${r.zwaarte}</li></ul></header>
   <section class="rules-needs" aria-labelledby="needs-title"><h2 class="z-label" id="needs-title">Wat heb je nodig</h2><p>${r.nodig}</p></section>
   ${r.delen.map((d, i) => `<section class="rules-part" aria-labelledby="part-${i}"><div class="rules-part__head"><h2 class="z-h3" id="part-${i}">${d.titel}</h2>${d.intro?`<p>${d.intro}</p>`:''}</div><ol class="rules-steps">${d.stappen.map(ruleStep).join('')}</ol></section>`).join('')}
@@ -156,14 +156,14 @@ function routeFromHash(initial = false) {
   navPushed = !initial && !!location.hash && (fromHub || navPushed); // a direct link has no hub entry to go back to
 }
 window.addEventListener('hashchange', () => routeFromHash());
-function openReset(){$('#reset-text').textContent=screen==='piet'?'Alle streepjes staan terug op 9. De kameroten blijven.':'Worpen en 3-man worden gewist. De kameroten blijven.';$('#reset-dialog').showModal();}
+function openReset(){$('#reset-text').textContent=screen==='piet'?'Alle streepjes staan terug op 9. De spelers blijven.':'Worpen en 3-man worden gewist. De spelers blijven.';$('#reset-dialog').showModal();}
 function openCrew() {if(rolling)return;renderPlayers();$('#crew-dialog').showModal();}
 function renderPlayers() {
   const count = Math.min(MAX_PLAYERS, Math.max(MIN_PLAYERS, players.length || 4));
   $('#player-count').innerHTML = Array.from({length:MAX_PLAYERS-MIN_PLAYERS+1}, (_,i) => i+MIN_PLAYERS).map(n => `<option value="${n}" ${n===count?'selected':''}>${n} spelers</option>`).join('');
   $('#player-list').innerHTML=players.map((p,i)=>`<li class="z-player-row">${avatar(p)}<span class="z-player-row__text"><span class="z-player-row__name">${escape(p)}</span></span><span class="player-actions"><button class="z-button z-button--text" data-up="${i}" aria-label="${escape(p)} eerder aan de beurt" ${i===0?'disabled':''}>↑</button><button class="z-button z-button--text" data-remove="${i}" aria-label="${escape(p)} verwijderen">✕</button></span></li>`).join('') || '<li class="z-caption">Nog geen namen.</li>';
   $('#roster-warning').textContent=game?'Spelers wijzigen start een nieuwe partij.':'';
-  $('#crew-done').textContent=players.length<MIN_PLAYERS?`Nog minstens ${MIN_PLAYERS} man nodig`:'De kameroten zijn compleet';
+  $('#crew-done').textContent=players.length<MIN_PLAYERS?`Nog ${MIN_PLAYERS-players.length} ${MIN_PLAYERS-players.length===1?'speler':'spelers'} nodig`:'Alle spelers zijn er';
   $('#crew-done').disabled=players.length<MIN_PLAYERS;
   $('#crew-count').textContent=players.length;
 }
@@ -172,7 +172,7 @@ const fieldError=msg=>{$('#player-error').textContent=msg;$('#add-player').class
 $('#add-player').onsubmit=e=>{
   e.preventDefault();const input=$('#player-name'), name=input.value.trim().replace(/\s+/g,' ');$('#player-error').textContent='';$('#add-player').classList.remove('z-field--error');$('#player-name').removeAttribute('aria-invalid');
   if(!name){fieldError('Vul een naam in.');return;}
-  if(players.some(p=>p.toLocaleLowerCase()===name.toLocaleLowerCase())){fieldError('Die naam staat er al tussen.');return;}
+  if(players.some(p=>p.toLocaleLowerCase()===name.toLocaleLowerCase())){fieldError('Die naam staat er al bij. Kies een andere.');return;}
   if(players.length>=MAX_PLAYERS){fieldError(`Maximaal ${MAX_PLAYERS} spelers.`);return;}
   players.push(name);input.value='';rosterChanged();input.focus();
 };
@@ -247,10 +247,10 @@ function pietLines() {
   }
   const best=P.toBeat(s);
   if(best)lines.push(line(best.score.kind==='punten'?'↑':'★',`Te kloppen: ${best.score.kind==='punten'?`${best.score.label} punten`:best.score.label.toLowerCase()} (${name(best.player)})`));
-  if(s.dice[0]&&s.throws>0){const sc=P.scoreThrow(s.dice);lines.push(line('•',`Ge hebt nu ${sc.kind==='punten'?`${sc.label} punten`:sc.label.toLowerCase()}${best&&sc.rank<=best.score.rank?', nog niet genoeg':''}.`));}
+  if(s.dice[0]&&s.throws>0){const sc=P.scoreThrow(s.dice);lines.push(line('•',`Je hebt nu ${sc.kind==='punten'?`${sc.label} punten`:sc.label.toLowerCase()}${best&&sc.rank<=best.score.rank?', nog niet genoeg':''}.`));}
   const me=P.currentPlayer(s);
   if(s.stoef.includes(me))lines.push(line('!',`${name(me)} stoeft! Niet gewonnen? Dan komen er 2 streepjes bij.`,true));
-  if(!lines.length)lines.push(`<p class="z-caption">Smijt om te beginnen. Zeker van uw stuk? Stoef!</p>`);
+  if(!lines.length)lines.push(`<p class="z-caption">Smijt om te beginnen. Zeker van je stuk? Stoef!</p>`);
   return lines.join('');
 }
 function renderPiet() {
@@ -283,7 +283,7 @@ function renderPiet() {
       <div class="results" aria-live="polite" aria-atomic="true">${pietLines()}</div>
       <div class="roll-controls">${controls}<div class="under-roll"><button class="z-button z-button--text" id="toggle-manual"${s.phase==='done'?' hidden':''}>${manual?'Smijten op de gsm':'Echte dobbelstenen?'}</button><button class="z-button z-button--text" id="undo-button" ${pietHistory.length?'':'disabled'}>↶ Oeps, terug</button></div></div>
     </div>
-    <aside class="seats-col" aria-label="Streepjes"><ol class="score-board">${s.players.map(scoreRow).join('')}</ol><div class="seats-edit"><button class="z-button z-button--text" id="edit-crew">Kameroten aanpassen</button><button class="z-button z-button--text" id="new-game">Nieuwe partij</button></div></aside>
+    <aside class="seats-col" aria-label="Streepjes"><ol class="score-board">${s.players.map(scoreRow).join('')}</ol><div class="seats-edit"><button class="z-button z-button--text" id="edit-crew">Spelers aanpassen</button><button class="z-button z-button--text" id="new-game">Nieuwe partij</button></div></aside>
   </div></section>`;
   $('#back-hub').onclick=goHub;
   $('#show-rules').onclick=()=>$('#piet-rules-dialog').showModal();
