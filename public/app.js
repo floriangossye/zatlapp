@@ -90,10 +90,11 @@ function seat(p,i) {
   const note = three ? (game.multiplier===2?'Dubbel 3-man':'3-man') : current ? 'Aan de beurt' : '';
   return `<li class="z-player-row${current?' z-player-row--current':''}${three?' z-player-row--role':''}"${current?' aria-current="true"':''}>${avatar(p, current&&'current', three&&'role')}<span class="z-player-row__text"><span class="z-player-row__name">${escape(p)}</span><span class="z-player-row__note">${note}</span></span></li>`;
 }
-// Game screens get their own top bar: back, the Zatlapp mark with the game's name, and icon buttons.
+// Game screens get their own top bar: a row with back and the icon buttons, and below it the Zatlapp mark
+// with the game's name in H2 (large title), so long names like "Japanese Horse Racing" stay on one line.
 // Icons are decorative; every button carries its name in aria-label.
 function playTop(title) {
-  return `<header class="play-top"><button class="z-icon-button" id="back-hub" aria-label="Terug naar de spellen">${icon('back')}</button><div class="play-top__title"><img class="play-top__mark" src="/favicon.svg" alt="" width="24" height="24"><h1 class="z-h3">${title}</h1></div><div class="play-top__actions"><button class="z-icon-button" id="show-rules" aria-label="Spelregels">${icon('rules')}</button><button class="z-icon-button" id="new-game" aria-label="Opnieuw spelen">${icon('refresh')}</button><button class="z-icon-button" id="edit-crew" aria-label="${playersButton(players.length).label}">${playersButton(players.length).html}</button></div></header>
+  return `<header class="play-top"><div class="play-top__bar"><button class="z-icon-button" id="back-hub" aria-label="Terug naar de spellen">${icon('back')}</button><div class="play-top__actions"><button class="z-icon-button" id="show-rules" aria-label="Spelregels">${icon('rules')}</button><button class="z-icon-button" id="new-game" aria-label="Opnieuw spelen">${icon('refresh')}</button><button class="z-icon-button" id="edit-crew" aria-label="${playersButton(players.length).label}">${playersButton(players.length).html}</button></div></div><div class="play-top__title"><img class="play-top__mark" src="/favicon.svg" alt="" width="24" height="24"><h1 class="z-h2">${title}</h1></div></header>
   <div class="z-divider play-divider" aria-hidden="true"><svg viewBox="96 0 128 26"><use href="/ds/ornaments.svg#whip" width="320" height="26"/></svg></div>`;
 }
 function renderGame() {

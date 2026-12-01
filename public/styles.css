@@ -35,12 +35,13 @@ main{max-width:1100px;margin:0 auto;padding:var(--spacing-16) var(--spacing-16) 
 @media(min-width:760px){.hub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:var(--spacing-48);align-items:start;padding-top:var(--spacing-32)}.hub h1{font-size:52px;line-height:56px}}
 
 /* Play screen: mobile first, one column */
-/* Game screens: their own top bar replaces the app header (back, mark + game name, icon buttons) */
+/* Game screens: their own top bar replaces the app header (row with back + icon buttons, mark + game name below) */
 .is-playing>.header,.is-playing>.header-divider{display:none}
-.play-top{display:flex;align-items:center;margin:calc(-1 * var(--spacing-16)) calc(-1 * var(--spacing-8)) 0;padding-top:max(var(--spacing-8),env(safe-area-inset-top))}
-.play-top__title{flex:1;min-width:0;display:flex;align-items:center;gap:var(--spacing-8)}
+.play-top{margin:calc(-1 * var(--spacing-16)) calc(-1 * var(--spacing-8)) 0;padding-top:max(var(--spacing-8),env(safe-area-inset-top))}
+.play-top__bar{display:flex;align-items:center;justify-content:space-between}
+.play-top__title{display:flex;align-items:center;gap:var(--spacing-8);margin-top:var(--spacing-8);padding:0 var(--spacing-8)}
 .play-top__mark{display:block;width:24px;height:24px;flex:none}
-.play-top h1{text-wrap:balance}
+.play-top h1{min-width:0;text-wrap:balance}
 .play-top__actions{display:flex}
 .play-divider{margin-top:var(--spacing-4)}
 .turn{text-align:center;margin:var(--spacing-8) 0}
