@@ -1,6 +1,6 @@
 # Zatlapp
 
-Een kleine, speelse webapp voor spelletjes aan tafel. De eerste speelbare versie bevat een spellenhub, een lokale spelerslijst en **3-man** met twee digitale of echte dobbelstenen. De look is ‘bruin café bij avond’: donker eiken, messing en kriek, met subtiele art-nouveau-ornamenten uit de Brusselse cafés. De toon is kort en Vlaams; 3-man is de pechrol. Alle illustraties zijn eigen SVG/CSS; er zijn geen externe beeldassets.
+Een kleine, speelse webapp voor spelletjes aan tafel. De eerste speelbare versie bevat een spellenhub, een lokale spelerslijst en **3-man** met twee digitale dobbelstenen. De look is ‘bruin café bij avond’: donker eiken, messing en kriek, met subtiele art-nouveau-ornamenten uit de Brusselse cafés. De toon is kort en Vlaams; 3-man is de pechrol. Alle illustraties zijn eigen SVG/CSS; er zijn geen externe beeldassets.
 
 ## Lokaal spelen
 
@@ -65,11 +65,13 @@ De hosting is nog niet geactiveerd vanuit deze checkout: aanmelden en het juiste
 
 ## Spel beheren
 
-- **Opnieuw spelen** (bovenaan in elk spel): worpen en rollen terug naar het begin, de spelers blijven.
+- **Kop van een spel:** terug naar de spellen (chevron), het Zatlapp-icoon met de naam van het spel, en iconknoppen voor Spelregels, Opnieuw spelen en Spelers aanpassen. Elke iconknop heeft een `aria-label`.
+- **Opnieuw spelen** (iconknop bovenaan in elk spel): worpen en rollen terug naar het begin, de spelers blijven.
 - **Spelers wijzigen tijdens een spel:** 3-man speelt verder (beurt en 3-man blijven, wie vertrekt verliest zijn rol). Pietjesbak vraagt eerst of je opnieuw wilt starten.
 - **Alles wissen** (onderaan in Spelers): spelers en de stand van elk spel weg.
 - **Nieuwe avond:** na 12 uur zonder spelen vraagt de hub *Zelfde spelers als vorige keer?* met Verder spelen of Nieuwe groep.
 - Na elke reset kun je 5 seconden lang **Terugzetten**.
+- **Dialogen** gedragen zich overal hetzelfde: sluiten met ✕, Escape of een tik naast de dialoog. Dat zit op één plek in `app.js`, ook voor dialogen die later verschijnen.
 
 ## Regels in deze POC
 
@@ -109,7 +111,6 @@ Regels in `public/pietjesbak.js` (puur, getest in `tests/pietjesbak.test.js`), s
 - Stoefen: vóór je eerste worp al 1 streepje weg. Winnen geeft je winst erbovenop; verliezen zet er 2 bij.
 - Gelijk bovenaan: barrage met één dobbelsteen, de hoogste wint 1 streepje.
 - De winnaar van een ronde begint de volgende. Wie eerst op 0 staat wint; wie de meeste overhoudt trakteert.
-- Echte dobbelstenen: worpen ingeven, de app houdt de streepjes bij.
 
 ## Japanese Horse Racing
 
