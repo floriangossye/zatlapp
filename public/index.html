@@ -12,7 +12,7 @@
 <body class="z-app">
 <header class="header">
   <a class="brand" href="#" aria-label="Zatlapp, naar de spellen"><img class="brand__mark" src="/favicon.svg" alt="" width="32" height="32"><span class="brand__name">Zatlapp<span aria-hidden="true">.</span></span></a>
-  <button class="z-button z-button--secondary z-button--small" id="crew-nav">De kameroten <span class="z-chip z-chip--active" id="crew-count">0</span></button>
+  <button class="z-button z-button--secondary z-button--small" id="crew-nav">Spelers <span class="z-chip z-chip--active" id="crew-count">0</span></button>
 </header>
 <div class="z-divider header-divider" aria-hidden="true"><svg viewBox="96 0 128 26"><use href="/ds/ornaments.svg#whip" width="320" height="26"/></svg></div>
 <main id="app"></main>
@@ -32,7 +32,7 @@
     </form>
     <ol id="player-list" class="player-list"></ol>
     <p id="roster-warning" class="z-caption"></p>
-    <button class="z-button z-button--primary z-button--wide" id="crew-done">De kameroten zijn compleet</button>
+    <button class="z-button z-button--primary z-button--wide" id="crew-done">Alle spelers zijn er</button>
   </details>
 </dialog>
 
@@ -60,7 +60,7 @@
 </dialog>
 
 <dialog id="reset-dialog" aria-labelledby="reset-title">
-  <h2 class="z-h2" id="reset-title">Nieuwe partij?</h2><p id="reset-text">Worpen en 3-man worden gewist. De kameroten blijven.</p>
+  <h2 class="z-h2" id="reset-title">Nieuwe partij?</h2><p id="reset-text">Worpen en 3-man worden gewist. De spelers blijven.</p>
   <div class="dialog-actions"><button class="z-button z-button--secondary" id="cancel-reset">Annuleren</button><button class="z-button z-button--primary" id="confirm-reset">Nieuwe partij</button></div>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div><script type="module" src="/app.js"></script>
