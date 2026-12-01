@@ -32,6 +32,16 @@ Een token wijzigen: pas de variabele aan in Figma en vraag Claude in het Zatlapp
 
 Lagen: primitieven (`--primitive-oak-900`) → semantische rollen (`--color-surface-card`) → componenten. Componenten gebruiken alleen semantische tokens, zodat een later dagthema enkel de tweede laag hoeft te herdefiniëren.
 
+## Branches
+
+| Branch | Rol |
+| --- | --- |
+| `master` | Productie: wat live staat op zatlapp.be. Cloudflare publiceert elke push automatisch |
+| `acceptance` | Volgende release. Feature-PR's gaan hierheen; Cloudflare maakt er een preview van |
+| `feature/...`, `design/...`, `copy/...`, `fix/...` | Eén branch per nieuwe zaak, vertrokken van `acceptance` |
+
+Werkwijze: feature-branch van `acceptance` → PR naar `acceptance` → nakijken op de preview → PR `acceptance` → `master` om live te zetten. Nooit rechtstreeks naar `master` pushen.
+
 ## Cloudflare — persoonlijk account Florian Gossye
 
 **Gebruik het persoonlijke Cloudflare-account van Florian Gossye, niet Kzalagonemmen.** Repository: `floriangossye/zatlapp`. Productiedomein: `zatlapp.be` (pas activeren na controle van het juiste account en de bestaande DNS).
@@ -40,12 +50,12 @@ Lagen: primitieven (`--primitive-oak-900`) → semantische rollen (`--color-surf
 
 1. Open Workers & Pages in het persoonlijke Cloudflare-account.
 2. Maak een Worker aan via **Import a repository** / **Connect Git** en kies `floriangossye/zatlapp`.
-3. Productiebranch: `main`. Root: `/`. Geen build command nodig.
+3. Productiebranch: `master`. Root: `/`. Geen build command nodig.
 4. Deploy command: `npx wrangler deploy`. De meegeleverde `wrangler.jsonc` publiceert `public/` als statische assets. Er is geen Worker-code, D1, R2, secret of backend nodig.
 5. Test eerst de toegewezen `workers.dev`-URL. Koppel daarna `zatlapp.be` via de custom-domain-instelling van de Worker. Controleer bestaande records voordat je DNS aanpast.
-6. Pushes naar `main` publiceren daarna automatisch via Workers Builds.
+6. Pushes naar `master` publiceren daarna automatisch via Workers Builds.
 
-Als alternatief kan Cloudflare Pages dezelfde repo hosten: framework **None**, geen build command, outputmap `public`, productiebranch `main`. Gebruik één hostingroute, niet beide.
+Als alternatief kan Cloudflare Pages dezelfde repo hosten: framework **None**, geen build command, outputmap `public`, productiebranch `master`. Gebruik één hostingroute, niet beide.
 
 De hosting is nog niet geactiveerd vanuit deze checkout: aanmelden en het juiste persoonlijke Cloudflare-account verifiëren zijn nodig. Geen tokens opnemen in GitHub, broncode of README.
 
