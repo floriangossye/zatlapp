@@ -18,7 +18,7 @@ test('semantic colours only point at primitives', () => {
 test('every token used in components.css exists in Figma', () => {
   const css = readFileSync(new URL('../public/ds/components.css', import.meta.url), 'utf8') + readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
   const defined = new Set([...generated.matchAll(/(--[a-z0-9-]+):/g)].map(m => m[1]));
-  const local = new Set(['--die-size', '--die-half', '--throw-height', '--keyboard', '--viewport-height']); // layout values measured at runtime, not design tokens
+  const local = new Set(['--die-size', '--die-half', '--throw-height', '--visible-top', '--visible-height']); // layout values measured at runtime, not design tokens
   for (const [, name] of css.matchAll(/var\((--[a-z0-9-]+)/g)) if (!local.has(name)) assert.ok(defined.has(name), `${name} is not a Figma variable`);
 });
 
