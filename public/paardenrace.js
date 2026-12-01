@@ -45,8 +45,11 @@ export const RACES = [
 ];
 
 export const MIN_SIPS = 1, MAX_SIPS = 5;
-// A correct guess hands out double the stake.
-export const PAYOUT = 2;
+// A correct guess hands out the stake times the payout. Who chooses first gets the best pick
+// of the horses, so the payout rises with each turn: first ×2, last ×3.
+export const PAYOUT = 2, LAST_PAYOUT = 3;
+export const payoutAt = (pos, count) => count < 2 ? PAYOUT : PAYOUT + (LAST_PAYOUT - PAYOUT) * pos / (count - 1);
+export const payoutFor = (s, player) => payoutAt(s.turns.indexOf(player), s.turns.length);
 
 export function isValidRace(r) {
   return !!r && typeof r.video === 'string' && /^[A-Za-z0-9_-]{11}$/.test(r.video)
@@ -87,10 +90,25 @@ export const currentRace = (s, races = RACES) => races[s.order[s.pos]];
 
 const notYourTurn = (s, player) => { if (s.phase !== 'bet') throw new Error('Inzetten kan nu niet.'); if (chooser(s) !== player) throw new Error(`${s.players[player]} is nog niet aan de beurt.`); };
 
+// Horses already locked in by earlier choosers this race.
+export const takenHorses = s => s.turns.slice(0, s.phase === 'bet' ? s.turn : s.turns.length).map(i => s.bets[i].horse).filter(h => h !== null);
+// Each horse once. With more players than horses, a horse comes free again once every horse is taken.
+export function isHorseFree(s, horse, races = RACES) {
+  const max = currentRace(s, races).horses, taken = takenHorses(s);
+  return taken.filter(h => h === horse).length <= Math.floor(taken.length / max);
+}
+// Next free horse up (dir 1) or down (dir -1) from the current pick, or null when there is none.
+export function nextHorse(s, player, dir, races = RACES) {
+  const max = currentRace(s, races).horses, from = s.bets[player].horse;
+  for (let h = from === null ? (dir > 0 ? 1 : max) : from + dir; h >= 1 && h <= max; h += dir) if (isHorseFree(s, h, races)) return h;
+  return null;
+}
+
 export function setHorse(s, player, horse, races = RACES) {
   notYourTurn(s, player);
   const max = currentRace(s, races).horses;
   if (!Number.isInteger(horse) || horse < 1 || horse > max) throw new Error(`Kies een paard van 1 tot ${max}.`);
+  if (!isHorseFree(s, horse, races)) throw new Error(`Paard ${horse} is al gekozen.`);
   return {...s, bets: s.bets.map((b, i) => i === player ? {...b, horse} : b)};
 }
 
@@ -115,7 +133,7 @@ export function finishRace(s) {
 export function results(s, races = RACES) {
   const winner = currentRace(s, races).winner;
   return s.bets.map((b, player) => b.horse === winner
-    ? {player, kind: 'give', sips: b.sips * PAYOUT}
+    ? {player, kind: 'give', sips: Math.round(b.sips * payoutFor(s, player))}
     : {player, kind: 'drink', sips: b.sips});
 }
 

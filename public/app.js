@@ -390,16 +390,18 @@ function raceStep(fn) {
 }
 const sipsWord=n=>`${n} ${n===1?'slok':'slokken'}`;
 const joinNames=list=>list.length<2?list.join(''):`${list.slice(0,-1).join(', ')} en ${list[list.length-1]}`;
-function stepper(id,i,value,label,min,max) {
+function stepper(id,i,value,label,min,max,canDown=value!==null&&value>min,canUp=value===null||value<max) {
   const name=escape(paard.players[i]);
-  return `<span class="z-stepper"><button class="z-step-button" data-step="${id}" data-player="${i}" data-delta="-1" aria-label="${name}: ${label} lager"${value===null||value<=min?' disabled':''}></button><output class="z-stepper__value" aria-label="${name}, ${label}">${value===null?'–':value}</output><button class="z-step-button z-step-button--plus" data-step="${id}" data-player="${i}" data-delta="1" aria-label="${name}: ${label} hoger"${value!==null&&value>=max?' disabled':''}></button></span>`;
+  return `<span class="z-stepper"><button class="z-step-button" data-step="${id}" data-player="${i}" data-delta="-1" aria-label="${name}: ${label} lager"${canDown?'':' disabled'}></button><output class="z-stepper__value" aria-label="${name}, ${label}">${value===null?'–':value}</output><button class="z-step-button z-step-button--plus" data-step="${id}" data-player="${i}" data-delta="1" aria-label="${name}: ${label} hoger"${canUp?'':' disabled'}></button></span>`;
 }
 const ordinal=n=>`${n}e`;
+const timesWord=x=>`×${String(Math.round(x*10)/10).replace('.',',')}`;
 function betRow(name,i) {
   const s=paard, b=s.bets[i], race=H.currentRace(s), pos=s.turns.indexOf(i), now=H.chooser(s)===i, done=pos<s.turn;
-  const note=now?`${ordinal(pos+1)} · aan de beurt${b.horse===null?', kies een paard':''}`:done?`${ordinal(pos+1)} · paard ${b.horse} · ${sipsWord(b.sips)}`:`Kiest als ${ordinal(pos+1)}`;
+  const pay=timesWord(H.payoutFor(s,i));
+  const note=now?`${ordinal(pos+1)} · aan de beurt · wint ${pay}`:done?`${ordinal(pos+1)} · paard ${b.horse} · ${sipsWord(b.sips)} · ${pay}`:`Kiest als ${ordinal(pos+1)} · wint ${pay}`;
   const state=now?'current':done?'done':'waiting';
-  return `<li class="z-bet-row z-bet-row--${state}"${now?' aria-current="true"':''}><span class="z-bet-row__text"><span class="z-bet-row__name">${escape(name)}</span><span class="z-bet-row__note">${note}</span></span>${now?stepper('horse',i,b.horse,'paard',1,race.horses)+stepper('sips',i,b.sips,'slokken',H.MIN_SIPS,H.MAX_SIPS):''}</li>`;
+  return `<li class="z-bet-row z-bet-row--${state}"${now?' aria-current="true"':''}><span class="z-bet-row__text"><span class="z-bet-row__name">${escape(name)}</span><span class="z-bet-row__note">${note}</span></span>${now?stepper('horse',i,b.horse,'paard',1,race.horses,H.nextHorse(s,i,-1)!==null,H.nextHorse(s,i,1)!==null)+stepper('sips',i,b.sips,'slokken',H.MIN_SIPS,H.MAX_SIPS):''}</li>`;
 }
 function raceRow(name,i) {
   const b=paard.bets[i];
@@ -465,7 +467,7 @@ function renderRace() {
   document.querySelectorAll('[data-step]').forEach(btn=>btn.onclick=()=>{
     const i=Number(btn.dataset.player), d=Number(btn.dataset.delta), b=paard.bets[i];
     const focusKey=`[data-step="${btn.dataset.step}"][data-player="${i}"][data-delta="${d}"]`;
-    raceStep(s=>btn.dataset.step==='horse'?H.setHorse(s,i,b.horse===null?1:b.horse+d):H.setSips(s,i,b.sips+d));
+    raceStep(s=>btn.dataset.step==='horse'?H.setHorse(s,i,H.nextHorse(s,i,d)):H.setSips(s,i,b.sips+d));
     const again=$(focusKey); (again&&!again.disabled?again:$(`[data-step="${btn.dataset.step}"][data-player="${i}"]:not(:disabled)`))?.focus();
   });
   $('#race-bets')?.addEventListener('click',()=>{raceStep(H.startBets);window.scrollTo({top:0,behavior:'smooth'});});

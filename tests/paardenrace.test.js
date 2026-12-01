@@ -49,7 +49,9 @@ test('players choose one at a time, in the shuffled order', () => {
   assert.throws(() => R.setHorse(s, first, 2, races), 'a locked bet stays');
   assert.throws(() => R.startRace(s));
   s = R.confirmBet(R.setHorse(s, second, 2, races));
-  s = R.confirmBet(R.setHorse(s, third, 2, races));
+  assert.throws(() => R.setHorse(s, third, 2, races), 'horse 2 is taken');
+  assert.throws(() => R.setHorse(s, third, 1, races), 'horse 1 is taken');
+  s = R.confirmBet(R.setHorse(s, third, 3, races));
   assert.equal(R.chooser(s), null);
   s = R.startRace(s);
   assert.equal(s.phase, 'race');
@@ -59,25 +61,57 @@ test('the order is shuffled again every race', () => {
   let seed = 0; const random = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   const orders = new Set();
   let s = R.freshPaardenrace(['A', 'B', 'C', 'D', 'E'], races, random);
-  for (let i = 0; i < 6; i++) { orders.add(s.turns.join()); s = R.nextRace(R.finishRace(R.startRace(betAll(s, () => 1))), races, random); }
+  for (let i = 0; i < 6; i++) { orders.add(s.turns.join()); s = R.nextRace(R.finishRace(R.startRace(betAll(s, p => p + 1))), races, random); }
   assert.ok(orders.size > 1);
 });
 
-test('winners hand out double, the rest drink their stake', () => {
+test('winners hand out more the later they chose, the rest drink their stake', () => {
   let s = R.freshPaardenrace(players, races, fixed);
   const winner = R.currentRace(s, races).winner;
-  s = betAll(s, p => p === 1 ? (winner === 1 ? 2 : 1) : winner, p => [2, 3, 1][p]);
+  // Last chooser picks the winner: 3 sips × 3.
+  const last = s.turns[2];
+  s = betAll(s, p => p === last ? winner : (p === s.turns[0] ? 1 : 2), p => p === last ? 3 : 2);
   s = R.finishRace(R.startRace(s));
-  assert.deepEqual(R.results(s, races), [
-    {player: 0, kind: 'give', sips: 4},
-    {player: 1, kind: 'drink', sips: 3},
-    {player: 2, kind: 'give', sips: 2},
-  ]);
+  assert.deepEqual(R.results(s, races).find(r => r.player === last), {player: last, kind: 'give', sips: 9});
+  assert.ok(R.results(s, races).filter(r => r.player !== last).every(r => r.kind === 'drink' && r.sips === 2));
+  assert.equal(R.payoutAt(0, 3), 2); assert.equal(R.payoutAt(1, 3), 2.5); assert.equal(R.payoutAt(2, 3), 3);
+  assert.equal(R.payoutAt(0, 1), 2);
+});
+
+test('first chooser hands out double; halves round up', () => {
+  let s = R.freshPaardenrace(players, races, fixed);
+  const winner = R.currentRace(s, races).winner, [first, second] = s.turns;
+  s = betAll(s, p => p === first ? winner : p === second ? 1 : 2, p => p === first ? 2 : 1);
+  s = R.finishRace(R.startRace(s));
+  assert.deepEqual(R.results(s, races).find(r => r.player === first), {player: first, kind: 'give', sips: 4});
+  assert.equal(Math.round(1 * R.payoutAt(1, 3)), 3);
+});
+
+test('each horse once, until every horse is taken', () => {
+  const eight = [races[1]];
+  const crowd = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+  let s = R.startBets(R.freshPaardenrace(crowd, eight, fixed));
+  const max = R.currentRace(s, eight).horses;
+  const firstOf = R.chooser(s);
+  assert.equal(R.nextHorse(s, firstOf, 1, eight), 1);
+  for (let h = 1; h <= Math.min(max, crowd.length); h++) {
+    const p = R.chooser(s);
+    if (h > 1) assert.equal(R.nextHorse(s, p, 1, eight), h, 'skips taken horses');
+    s = R.confirmBet(R.setHorse(s, p, h, eight));
+  }
+  assert.equal(max, 8);
+  {
+    const p = R.chooser(s);
+    assert.ok(R.isHorseFree(s, 1, eight), 'all taken: free again');
+    s = R.confirmBet(R.setHorse(s, p, 1, eight));
+    assert.ok(!R.isHorseFree(s, 1, eight), 'not three times before the rest');
+    assert.equal(R.nextHorse(s, R.chooser(s), 1, eight), 2);
+  }
 });
 
 test('next race keeps the stakes, clears the horses and loops after the last race', () => {
   let s = R.freshPaardenrace(players, races, fixed);
-  s = betAll(s, () => 1, p => p === 1 ? 4 : 1);
+  s = betAll(s, p => p + 1, p => p === 1 ? 4 : 1);
   s = R.finishRace(R.startRace(s));
   s = R.nextRace(s, races, fixed);
   assert.equal(s.pos, 1); assert.equal(s.phase, 'look'); assert.equal(s.turn, 0);
@@ -124,10 +158,10 @@ test('changing players: who already chose keeps their bet, newcomers choose afte
   assert.equal(next.turns[0], first); assert.equal(next.turn, 1);
   assert.equal(next.bets[first].horse, 2);
   assert.ok(R.isValidPaardenrace(next, [...players, 'Tibo'], races));
-  const raced = R.startRace(betAll(R.freshPaardenrace(players, races, fixed), () => 2));
+  const raced = R.startRace(betAll(R.freshPaardenrace(players, races, fixed), p => p + 2));
   const after = R.withPlayers(raced, ['Jens', 'Lotte', 'Tibo', 'Sarah']);
   assert.equal(after.phase, 'bet');
-  assert.deepEqual(after.bets.map(b => b.horse), [2, 2, null, 2]);
+  assert.deepEqual(after.bets.map(b => b.horse), [3, 4, null, 2]);
   assert.equal(R.chooser(after), 2);
   assert.equal(R.withPlayers(raced, ['Jens', 'Lotte']), null);
 });
