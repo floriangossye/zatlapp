@@ -41,6 +41,21 @@
 .z-button--wide { width: 100%; }
 .z-button__icon { font-size: 1.2em; line-height: 1; }
 
+/* ---------- Icon · Name=Back|Refresh|Rules|Players (24×24, 2px stroke, currentColor) ---------- */
+.z-icon { display: block; width: 24px; height: 24px; flex: none; }
+
+/* ---------- Icon button · State=Default|Hover|Pressed|Focus|Disabled ---------- */
+/* Icon only, 44×44 tap area. Always give it an aria-label. */
+.z-icon-button {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  min-width: var(--size-touch); height: var(--size-touch); padding: 0 var(--spacing-8);
+  border: 0; border-radius: var(--radius-m); background: none; color: var(--color-text-primary);
+  cursor: pointer; transition: background-color .15s; -webkit-tap-highlight-color: transparent;
+}
+.z-icon-button:not(:disabled):hover { background: var(--color-surface-subtle); }
+.z-icon-button:not(:disabled):active { background: var(--color-surface-card); }
+.z-icon-button:disabled { color: var(--color-text-disabled); cursor: default; }
+
 /* ---------- Avatar · State=Default|Current|Disabled × Tone=Neutral|Role ---------- */
 .z-avatar {
   display: inline-grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px;

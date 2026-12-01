@@ -21,10 +21,14 @@ main{max-width:1100px;margin:0 auto;padding:var(--spacing-16) var(--spacing-16) 
 @media(min-width:760px){.hub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:var(--spacing-48);align-items:start;padding-top:var(--spacing-32)}.hub h1{font-size:52px;line-height:56px}}
 
 /* Play screen: mobile first, one column */
-.play-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
-.play-top h1{text-align:center}
-.play-top__actions{justify-self:end;display:flex;gap:var(--spacing-4)}
-.play-top>:first-child{justify-self:start;padding-left:0}
+/* Game screens: their own top bar replaces the app header (back, mark + game name, icon buttons) */
+.is-playing>.header,.is-playing>.header-divider{display:none}
+.play-top{display:flex;align-items:center;margin:calc(-1 * var(--spacing-16)) calc(-1 * var(--spacing-8)) 0;padding-top:max(var(--spacing-8),env(safe-area-inset-top))}
+.play-top__title{flex:1;min-width:0;display:flex;align-items:center;gap:var(--spacing-8)}
+.play-top__mark{display:block;width:24px;height:24px;flex:none}
+.play-top h1{text-wrap:balance}
+.play-top__actions{display:flex}
+.play-divider{margin-top:var(--spacing-4)}
 .turn{text-align:center;margin:var(--spacing-8) 0}
 .turn .z-h1{display:block}
 .seats{display:flex;gap:var(--spacing-4);overflow-x:auto;list-style:none;margin:var(--spacing-16) calc(-1 * var(--spacing-16)) 0;padding:var(--spacing-4) var(--spacing-16) var(--spacing-8);scrollbar-width:none}
@@ -32,7 +36,6 @@ main{max-width:1100px;margin:0 auto;padding:var(--spacing-16) var(--spacing-16) 
 .seats .z-player-row__name{font:var(--text-caption);color:var(--color-text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:76px}
 .seats .z-player-row__note{display:none}
 .seats .z-player-row--current{background:none;border-color:transparent}
-.seats-edit{margin-top:var(--spacing-4)}
 
 /* Dice table: the arch from the ornament set holds the 3D dice */
 .dice-stage{--die-size:68px;--throw-height:36px;height:124px;display:flex;align-items:center;justify-content:center;gap:var(--spacing-32);position:relative;isolation:isolate;perspective:800px}
@@ -52,9 +55,7 @@ main{max-width:1100px;margin:0 auto;padding:var(--spacing-16) var(--spacing-16) 
 .results{display:grid;gap:var(--spacing-8);min-height:48px;align-content:center;margin:var(--spacing-12) 0;transition:opacity .12s}
 .is-rolling .results{opacity:0}
 .results .z-caption{text-align:center}
-.under-roll{display:flex;justify-content:space-between;gap:var(--spacing-12);margin-top:var(--spacing-8)}
-.manual-inputs{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:var(--spacing-12);margin-bottom:var(--spacing-12)}
-.manual-inputs>span{padding-bottom:var(--spacing-16);color:var(--color-text-secondary)}
+.under-roll{display:flex;justify-content:center;gap:var(--spacing-12);margin-top:var(--spacing-8)}
 
 /* 3-man status */
 .status{display:flex;align-items:center;gap:var(--spacing-12);margin-top:var(--spacing-16);padding:var(--spacing-12) var(--spacing-16);border-radius:var(--radius-l);border:var(--border-subtle) solid var(--color-border-subtle);background:var(--color-surface-card)}
@@ -65,7 +66,7 @@ main{max-width:1100px;margin:0 auto;padding:var(--spacing-16) var(--spacing-16) 
 .has-three-man .status__text b,.has-three-man .status__text span{color:var(--color-role-fg)}
 
 /* Short phones (iPhone with Safari bars): tighten the header so the orders stay in view */
-@media(max-width:899px){.play-top{margin-top:calc(-1 * var(--spacing-8))}.turn .z-h1{font:var(--text-h2)}}
+@media(max-width:899px){.turn .z-h1{font:var(--text-h2)}}
 @media(min-width:900px){.dice-stage{--die-size:84px;--throw-height:48px;height:170px}.turn{margin:var(--spacing-16) 0 var(--spacing-12)}.results{min-height:96px;margin:var(--spacing-16) 0}}
 
 /* Desktop: players left, table centre */
@@ -95,8 +96,6 @@ main{max-width:1100px;margin:0 auto;padding:var(--spacing-16) var(--spacing-16) 
 .piet-screen .results{margin-top:var(--spacing-8)}
 .piet-secondary{display:grid;gap:var(--spacing-8);margin-top:var(--spacing-8)}
 .piet-secondary:empty{display:none}
-.manual-inputs--3{grid-template-columns:repeat(3,1fr)}
-.manual-inputs--1{grid-template-columns:1fr}
 .score-board{display:grid;gap:var(--spacing-4);list-style:none;margin:var(--spacing-16) 0 0;padding:0}
 .score-board .z-avatar{width:36px;height:36px}
 @media(max-width:380px){.score-board .z-streepjes{gap:3px;padding:var(--spacing-8)}.score-board .z-streepje{height:18px}.score-board .z-streepje--plat{width:10px;height:4px}}
@@ -169,8 +168,6 @@ summary{cursor:pointer;font:var(--text-label);color:var(--color-text-accent);min
 .returning .z-caption{margin:calc(-1 * var(--spacing-8)) 0 0}
 .returning__players{display:flex;flex-wrap:wrap;gap:var(--spacing-8);margin:0;padding:0;list-style:none}
 .returning__actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--spacing-12)}
-.turn__game{display:none}
-@media(max-width:899px){.play-top h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.play-top{grid-template-columns:auto 1fr}.turn__game{display:inline}}
 /* Paardenrace: één kolom, ook op desktop. */
 .race-layout{display:grid;gap:var(--spacing-16);max-width:460px;margin:0 auto}
 .race-layout .turn{margin:var(--spacing-8) 0 0}

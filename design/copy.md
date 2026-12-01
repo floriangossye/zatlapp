@@ -35,6 +35,7 @@ Ook nooit: *Ongeldig…*, *Fout:* zonder uitleg, *OK* op een knop, *klik hier*.
 | Element | Regel | Zo | Niet zo |
 | --- | --- | --- | --- |
 | Knop | Werkwoord of wat er gebeurt na de klik | Smijten! · Spelers aanpassen · Opnieuw spelen | OK · Bevestigen · Verder |
+| Iconknop | Geen zichtbare tekst; de `aria-label` zegt wat er gebeurt, zoals een knoptekst | Terug naar de spellen · Spelregels · Opnieuw spelen · Spelers aanpassen | Terug · Icoon · Menu |
 | Bevestigingsdialoog | Titel is de vraag, knop herhaalt de actie. Actie boven, Annuleren eronder | Opnieuw spelen? → Opnieuw spelen / Annuleren | Ben je zeker? → Ja / Nee |
 | Foutmelding | Wat ging er mis + wat nu, zonder schuld | Die naam staat er al bij. Kies een andere. | Ongeldige invoer. |
 | Disabled knop | Zeg wat er nog nodig is | Nog 2 spelers nodig | Niet genoeg spelers |
