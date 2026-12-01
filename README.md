@@ -127,9 +127,23 @@ Het spel *Japanese Horse Racing* (code: paardenrace): geanimeerde Japanse paarde
 
 Een aparte sectie op de hub met de regels van drankspelletjes met een boek kaarten: Das Boot, Paardenrace, Circle of Death, Circle of Death Extreme en Kaartjen blaas. Ze zijn **om te lezen**, niet om in de app te spelen: een lijst met "Lezen ›" in plaats van speltegels, en elke regelpagina heeft het label *Spelregels · kaartspel*.
 
-- Inhoud in `public/spelregels.js`, getest in `tests/spelregels.test.js`. Elk spel volgt hetzelfde sjabloon: naam, één zin, spelers · duur · zwaarte (Rustig, Stevig, Zatlap), wat heb je nodig, genummerde stappen per deel, en eventueel een lijst met kaarten en wat ze betekenen.
+- Inhoud in `public/spelregels.js`, getest in `tests/spelregels.test.js`. Elk spel volgt hetzelfde sjabloon: naam, één zin, spelers · duur · zwaarte (Rustig, Bien Cuit, Morsdood), wat heb je nodig, genummerde stappen per deel, en eventueel een lijst met kaarten en wat ze betekenen.
 - Elk scherm behalve de hub heeft een eigen adres: `/#3-man`, `/#pietjesbak` en `/#spelregels/das-boot`. De terugknop van de gsm brengt je zo terug naar de hub in plaats van weg van de site, en je kunt een link doorsturen.
 - Ontwerp in Figma: 📱 Patterns › *Mobile/Hub/Met spelregels*, *Mobile/Spelregels/Das Boot* en *Mobile/Spelregels/Circle of Death*; componenten *Rule step*, *Card rule* en *Rules row* (🧩 Components › Molecules/Spelregels).
+
+## Feeling lucky
+
+Een smalle rij *Feeling lucky* onder de titel van de hub opent een dialoog: kies een zwaarte (Rustig, Bien Cuit, Morsdood), zet *Boek kaarten bij de hand* aan of uit en druk op **Kies een spel**. De app kiest willekeurig een spel van die zwaarte, nooit twee keer na elkaar hetzelfde. Een app-spel krijgt **Spelen**, een kaartspel **Regels lezen**. **Ander spel** kiest opnieuw.
+
+| Zwaarte | Zonder kaarten | Met een boek kaarten erbij |
+| --- | --- | --- |
+| Rustig | Pietjesbak | Paardenrace, Kaartjen blaas |
+| Bien Cuit | 3-man, Japanese Horse Racing | Circle of Death |
+| Morsdood | (geen: de knop zegt *Boek kaarten nodig*) | Das Boot, Circle of Death Extreme |
+
+- Regels in `public/lucky.js` (puur, getest in `tests/lucky.test.js`), widget in `public/lucky-widget.js`. Kaartspelen halen hun zwaarte uit `spelregels.js`.
+- De gekozen zwaarte en de kaartenschakelaar blijven bewaard onder `zatlapp.lucky` in `localStorage`.
+- Ontwerp in Figma: 📱 Patterns › *Mobile/Hub/Feeling lucky/…*; schermen *Mobile/Hub/Feeling lucky compact/…*; componenten *Segment*, *Segmented control*, *Toggle* en *Toggle row* (🧩 Components › Molecules/Feeling lucky).
 
 ## Dobbelanimatie
 

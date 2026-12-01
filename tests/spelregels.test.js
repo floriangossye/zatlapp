@@ -35,6 +35,6 @@ test('rules text is plain text (rendered as HTML)', () => {
 });
 
 test('helpers', () => {
-  assert.equal(metaLine(findSpelregel('das-boot')), '3-8 spelers · 30 min · Zatlap');
+  assert.equal(metaLine(findSpelregel('das-boot')), '3-8 spelers · 30 min · Morsdood');
   assert.equal(findSpelregel('bestaat-niet'), null);
 });
