@@ -38,11 +38,19 @@ export async function animateDice(stage, values, {reducedMotion = false, selecto
       const [targetX, targetY] = rotations[values[index]];
       const endX = targetX + 720 * direction;
       const endY = targetY + (index === 0 ? 360 : -720);
-      animations.push(cube.animate([
+      const spin = cube.animate([
         {transform: rotate(startX, startY), offset: 0},
         {transform: rotate(startX + direction * 22, startY - 12), offset: .10},
         {transform: rotate(endX, endY), offset: 1},
-      ], {duration: duration * .67, easing: 'cubic-bezier(.15, .52, .38, 1)', fill: 'forwards'}));
+      ], {duration: duration * .67, easing: 'cubic-bezier(.15, .52, .38, 1)', fill: 'forwards'});
+      animations.push(spin);
+      // Once the spin lands, only the top face may show: through the stage perspective the
+      // side faces otherwise peek out next to the top face during the last hop.
+      spin.finished.then(() => {
+        for (const face of cube.querySelectorAll('.die-face')) {
+          if (!face.classList.contains(`die-face--${values[index]}`)) face.style.visibility = 'hidden';
+        }
+      }, () => {});
 
       animations.push(shadow.animate([
         {transform: 'scale(1)', opacity: .22, offset: 0},
