@@ -165,3 +165,14 @@ test('changing players: who already chose keeps their bet, newcomers choose afte
   assert.equal(R.chooser(after), 2);
   assert.equal(R.withPlayers(raced, ['Jens', 'Lotte']), null);
 });
+
+test('races of the same video rarely come back to back', () => {
+  let seed = 7; const random = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let k = 0; k < 50; k++) {
+    const order = R.spreadOrder(R.RACES, random);
+    assert.deepEqual([...order].sort((a, b) => a - b), R.RACES.map((_, i) => i), 'every race once');
+    for (let i = 1; i < order.length; i++) assert.notEqual(R.RACES[order[i]].video, R.RACES[order[i - 1]].video, `run ${k}, spot ${i}`);
+  }
+  const orders = new Set(Array.from({length: 10}, () => R.spreadOrder(R.RACES, random).join()));
+  assert.ok(orders.size > 1, 'still random');
+});
