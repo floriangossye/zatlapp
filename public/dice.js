@@ -30,10 +30,9 @@ export async function animateDice(stage, values, {reducedMotion = false, selecto
         {transform: pose(-direction * 3, 6, -direction * 4, 1.04, .95), offset: .12},
         {transform: pose(direction * 18, -height, direction * 16, 1.05, 1.05, 22, -direction * 18), offset: .38},
         {transform: pose(-direction * 5, 3, -direction * 5, 1.06, .93), offset: .67},
-        {transform: pose(direction * 3, -14, direction * 3), offset: .80},
-        {transform: pose(0, 1, 0, 1.02, .98), offset: .93},
+        {transform: pose(direction * 3, -14, direction * 3), offset: .80, easing: 'ease-in'},
         {transform: pose(0, 0), offset: 1},
-      ], {duration, easing: 'cubic-bezier(.3, 0, .35, 1)', fill: 'forwards'}));
+      ], {duration, easing: 'cubic-bezier(.3, 0, .55, 1)', fill: 'forwards'}));
 
       const [startX, startY] = rotations[Number(die.dataset.value)];
       const [targetX, targetY] = rotations[values[index]];
