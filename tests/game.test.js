@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {freshGame,resolveRoll,randomDie,playersFromCount} from '../public/game.js';
+import {freshGame,resolveRoll,randomDie,playersFromCount, withPlayers} from '../public/game.js';
 const base=()=>freshGame(['Flo','Sam','Kim']);
 test('all 36 outcomes advance once, preserve state, and return an instruction',()=>{for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const s=base(), before=JSON.stringify(s), n=resolveRoll(s,a,b);assert.equal(JSON.stringify(s),before);assert.equal(n.turn,1);assert.equal(n.rolls,1);assert.ok(n.last.events.length);assert.equal(n.last.a,a);}});
 test('doubles distribute face value, not the sum',()=>{for(let d=1;d<=6;d++){const e=resolveRoll(base(),d,d).last.events.find(e=>e.type==='give');assert.ok(e.title.includes(` ${d} `));}});
@@ -25,4 +25,34 @@ test('count-only games validate the group and keep turns and roles distinct',()=
     assert.equal(previous.last.events[0].title,`Speler ${count}, neem 1 slok.`);
   }
   for(const count of [0,1,17,2.5,NaN,'4',undefined])assert.throws(()=>playersFromCount(count));
+});
+
+test('withPlayers keeps 3-man going when someone joins', () => {
+  let s = freshGame(['A','B','C']);
+  s = resolveRoll(s, 2, 1); // A becomes 3-man, B's turn
+  const next = withPlayers(s, ['A','B','C','D']);
+  assert.equal(next.players.length, 4);
+  assert.equal(next.players[next.turn], 'B');
+  assert.equal(next.threeMan, 'A');
+  assert.equal(next.rolls, 1);
+});
+
+test('withPlayers drops the role and the last roll of someone who leaves', () => {
+  let s = freshGame(['A','B','C','D']);
+  s = resolveRoll(s, 2, 1); // A is 3-man, B to play
+  const next = withPlayers(s, ['B','C','D']);
+  assert.equal(next.threeMan, null);
+  assert.equal(next.multiplier, 1);
+  assert.equal(next.last, null);
+  assert.equal(next.players[next.turn], 'B');
+});
+
+test('withPlayers passes the turn on when the current player leaves', () => {
+  const s = {...freshGame(['A','B','C','D']), turn: 3};
+  const next = withPlayers(s, ['A','B','C']);
+  assert.equal(next.turn, 2);
+});
+
+test('withPlayers ends the game below the minimum', () => {
+  assert.equal(withPlayers(freshGame(['A','B','C']), ['A','B']), null);
 });

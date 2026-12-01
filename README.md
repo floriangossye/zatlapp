@@ -26,6 +26,7 @@ npm test
 | `public/ds/ornaments.svg` | Zweepslag-ornament (Horta) |
 | `public/ds.html` | Galerij met alle onderdelen live: `/ds.html` |
 | `public/styles.css` | Alleen layout van de app; geen eigen kleuren |
+| `design/copy.md` | Copy-foundation: stem, woordenlijst, verboden woorden en patronen voor knoppen, fouten en dialogen. `tests/copy.test.js` faalt op verboden woorden zoals *gewoon* |
 
 Een token wijzigen: pas de variabele aan in Figma en vraag Claude in het Zatlapp-project om **"sync tokens"**. Claude exporteert de variabelen via de Figma-koppeling naar `design/figma-tokens.json`, draait `npm run tokens` en opent een PR. (De Figma-variabelen-API voor automatische export bestaat alleen op Figma Enterprise.) `npm test` faalt als `tokens.css` niet meer overeenkomt met de export, als componenten een token gebruiken dat niet in Figma bestaat, of als er primitieven of losse hexkleuren in componenten staan.
 
@@ -50,7 +51,15 @@ De hosting is nog niet geactiveerd vanuit deze checkout: aanmelden en het juiste
 
 ## Spelers
 
-3-man kan direct starten met alleen het aantal spelers (3–10). De app gebruikt dan Speler 1, Speler 2, enzovoort, volgens de zitvolgorde. Namen toevoegen blijft optioneel via **Namen toevoegen**. De gekozen spelers en de partij blijven lokaal bewaard; een andere groep start een nieuwe partij.
+3-man kan direct starten met alleen het aantal spelers (3–10). De app gebruikt dan Speler 1, Speler 2, enzovoort, volgens de zitvolgorde. Namen toevoegen blijft optioneel via **Namen toevoegen**. De gekozen spelers en de stand van elk spel blijven lokaal bewaard.
+
+## Spel beheren
+
+- **Opnieuw spelen** (bovenaan in elk spel): worpen en rollen terug naar het begin, de spelers blijven.
+- **Spelers wijzigen tijdens een spel:** 3-man speelt verder (beurt en 3-man blijven, wie vertrekt verliest zijn rol). Pietjesbak vraagt eerst of je opnieuw wilt starten.
+- **Alles wissen** (onderaan in Spelers): spelers en de stand van elk spel weg.
+- **Nieuwe avond:** na 12 uur zonder spelen vraagt de hub *Zelfde spelers als vorige keer?* met Verder spelen of Nieuwe groep.
+- Na elke reset kun je 5 seconden lang **Terugzetten**.
 
 ## Regels in deze POC
 
@@ -92,9 +101,9 @@ Regels in `public/pietjesbak.js` (puur, getest in `tests/pietjesbak.test.js`), s
 - De winnaar van een ronde begint de volgende. Wie eerst op 0 staat wint; wie de meeste overhoudt trakteert.
 - Echte dobbelstenen: worpen ingeven, de app houdt de streepjes bij.
 
-## Spelregels
+## Kaartspelen
 
-Een aparte sectie op de hub met de regels van drankspelletjes met een gewoon boek kaarten: Das Boot, Paardenrace, Circle of Death, Circle of Death Extreme en Kaartjen blaas. Ze zijn **om te lezen**, niet om in de app te spelen: een lijst met "Lezen ›" in plaats van speltegels, en elke regelpagina heeft het label *Spelregels · kaartspel*.
+Een aparte sectie op de hub met de regels van drankspelletjes met een boek kaarten: Das Boot, Paardenrace, Circle of Death, Circle of Death Extreme en Kaartjen blaas. Ze zijn **om te lezen**, niet om in de app te spelen: een lijst met "Lezen ›" in plaats van speltegels, en elke regelpagina heeft het label *Spelregels · kaartspel*.
 
 - Inhoud in `public/spelregels.js`, getest in `tests/spelregels.test.js`. Elk spel volgt hetzelfde sjabloon: naam, één zin, spelers · duur · zwaarte (Rustig, Stevig, Zatlap), wat heb je nodig, genummerde stappen per deel, en eventueel een lijst met kaarten en wat ze betekenen.
 - Elk scherm behalve de hub heeft een eigen adres: `/#3-man`, `/#pietjesbak` en `/#spelregels/das-boot`. De terugknop van de gsm brengt je zo terug naar de hub in plaats van weg van de site, en je kunt een link doorsturen.
@@ -106,7 +115,7 @@ Digitale worpen gebruiken twee CSS-kubussen met zes vaste vlakken. Ze tuimelen o
 
 ## Lokale gegevens
 
-Namen en de huidige partij worden bewaard onder `zatlapp.v1` in `localStorage`, op één toestel/browser. Er zijn geen accounts, analytics of serverrequests voor spelgegevens. Lettertypes worden geladen via Google Fonts, met systeemfonts als fallback. Geblokkeerde opslag geeft een melding en laat spelen in het geheugen toe. Een wijziging in namen of spelersvolgorde begint een nieuwe partij. Nieuwe partij wist alleen worpen en rolstatus; spelers blijven bewaard. Worp terug bewaart maximaal 50 stappen in het geheugen, tot herladen. Namen worden als tekst ontsmet voor weergave.
+Namen, de stand van elk spel en het tijdstip van de laatste wijziging worden bewaard onder `zatlapp.v1` in `localStorage`, op één toestel/browser. Er zijn geen accounts, analytics of serverrequests voor spelgegevens. Lettertypes worden geladen via Google Fonts, met systeemfonts als fallback. Geblokkeerde opslag geeft een melding en laat spelen in het geheugen toe. Opnieuw spelen wist alleen worpen en rolstatus; spelers blijven bewaard. Worp terug bewaart maximaal 50 stappen in het geheugen, tot herladen. Namen worden als tekst ontsmet voor weergave.
 
 ## Verificatie
 

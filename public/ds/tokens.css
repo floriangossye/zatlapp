@@ -34,7 +34,7 @@
   --color-text-primary: var(--primitive-cream-100);
   --color-text-secondary: var(--primitive-cream-500);
   --color-text-on-feature: var(--primitive-cream-300);
-  --color-text-accent: var(--primitive-brass-400);
+  --color-text-accent: var(--primitive-cream-300);
   --color-text-on-action: var(--primitive-oak-900);
   --color-text-role: var(--primitive-kriek-300);
   --color-text-disabled: var(--primitive-oak-500);
@@ -44,7 +44,7 @@
   --color-action-disabled: var(--primitive-oak-700);
   --color-border-subtle: var(--primitive-oak-600);
   --color-border-strong: var(--primitive-oak-400);
-  --color-border-ornament: var(--primitive-brass-400);
+  --color-border-ornament: var(--primitive-brass-600);
   --color-focus-ring: var(--primitive-brass-300);
   --color-role-bg: var(--primitive-kriek-800);
   --color-role-fg: var(--primitive-kriek-300);
@@ -78,6 +78,7 @@
   --border-subtle: 1px;
   --border-standard: 1.5px;
   --border-strong: 2px;
+  --border-edge: 3px;
   --size-touch: 44px;
   --size-control: 52px;
   /* Text styles */

@@ -8,8 +8,9 @@ button,input,select{font:inherit}
 
 /* Header */
 .header{max-width:1100px;margin:0 auto;padding:max(var(--spacing-12),env(safe-area-inset-top)) var(--spacing-16) var(--spacing-4);display:flex;align-items:center;justify-content:space-between;gap:var(--spacing-16)}
-.brand{font:var(--text-h2);color:var(--color-text-primary);text-decoration:none;border-radius:var(--radius-s)}
-.brand span{color:var(--color-text-accent)}
+.brand{display:inline-flex;align-items:center;gap:var(--spacing-8);font:var(--text-h2);color:var(--color-text-primary);text-decoration:none;border-radius:var(--radius-s)}
+.brand__mark{display:block;width:32px;height:32px;flex:none}
+.brand__name span{color:var(--color-text-accent)}
 .header .z-chip{padding:0 var(--spacing-8)}
 .header-divider{max-width:1068px;margin:0 auto;width:calc(100% - var(--spacing-32))}
 main{max-width:1100px;margin:0 auto;padding:var(--spacing-16) var(--spacing-16) max(var(--spacing-32),env(safe-area-inset-bottom))}
@@ -22,7 +23,7 @@ main{max-width:1100px;margin:0 auto;padding:var(--spacing-16) var(--spacing-16) 
 /* Play screen: mobile first, one column */
 .play-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
 .play-top h1{text-align:center}
-.play-top .rules{justify-self:end}
+.play-top__actions{justify-self:end;display:flex;gap:var(--spacing-4)}
 .play-top>:first-child{justify-self:start;padding-left:0}
 .turn{text-align:center;margin:var(--spacing-8) 0}
 .turn .z-h1{display:block}
@@ -80,7 +81,9 @@ main{max-width:1100px;margin:0 auto;padding:var(--spacing-16) var(--spacing-16) 
 
 /* Pietjesbak: three dice on the felt, streepjes board */
 .die--2{transform:translateZ(calc(-1 * var(--die-half))) rotateZ(3deg)}
-.piet-screen .z-bak{height:176px;margin-top:var(--spacing-4)}
+.play-screen .z-bak{height:176px;margin-top:var(--spacing-4)}
+.z-bak .die-ground{display:none}
+.z-bak .dice-stage{height:100%}
 .piet-stage{--die-size:56px;--throw-height:28px;height:100%;gap:var(--spacing-16)}
 .piet-stage .die-wrap{border-radius:var(--radius-m);transition:transform .15s}
 .piet-stage .die-wrap.is-held{transform:translateY(calc(-1 * var(--spacing-4)))}
@@ -97,7 +100,7 @@ main{max-width:1100px;margin:0 auto;padding:var(--spacing-16) var(--spacing-16) 
 .score-board{display:grid;gap:var(--spacing-4);list-style:none;margin:var(--spacing-16) 0 0;padding:0}
 .score-board .z-avatar{width:36px;height:36px}
 @media(max-width:380px){.score-board .z-streepjes{gap:3px;padding:var(--spacing-8)}.score-board .z-streepje{height:18px}.score-board .z-streepje--plat{width:10px;height:4px}}
-@media(min-width:900px){.piet-screen .play-layout{grid-template-columns:380px minmax(0,460px)}.score-board{margin:0}.piet-screen .z-bak{height:200px}.piet-stage{--die-size:64px}}
+@media(min-width:900px){.piet-screen .play-layout{grid-template-columns:380px minmax(0,460px)}.score-board{margin:0}.play-screen .z-bak{height:200px}.piet-stage{--die-size:64px}}
 
 /* Spelregels: index on the hub + reading page */
 .rules-divider{margin:var(--spacing-24) 0 var(--spacing-16)}
@@ -146,8 +149,25 @@ summary{cursor:pointer;font:var(--text-label);color:var(--color-text-accent);min
 .number-rules>span{display:grid;gap:var(--spacing-4);font:var(--text-caption);color:var(--color-text-secondary)}
 .number-rules strong{font:var(--text-h1);color:var(--color-text-accent)}
 .dialog-actions{display:flex;justify-content:flex-end;gap:var(--spacing-12);margin-top:var(--spacing-24);flex-wrap:wrap}
+/* Dialog (Figma: Molecules/Dialog): content and actions as two groups, 24 apart; buttons stacked full width, action on top */
+.confirm-dialog{width:min(400px,calc(100% - var(--spacing-32)))}
+.confirm-dialog__content{display:grid;gap:var(--spacing-8)}
+.confirm-dialog__content p{margin:0}
+.confirm-dialog .dialog-actions{flex-direction:column;align-items:stretch;gap:var(--spacing-8)}
+.wipe-all{display:flex;margin:var(--spacing-16) auto 0}
+.wipe-all[hidden]{display:none}
 
-#toast{position:fixed;bottom:max(var(--spacing-24),env(safe-area-inset-bottom));left:50%;z-index:5;max-width:calc(100% - var(--spacing-32));width:max-content;padding:var(--spacing-12) var(--spacing-16);border-radius:var(--radius-m);background:var(--color-text-primary);color:var(--color-text-on-action);font:var(--text-label);opacity:0;transform:translate(-50%,20px);transition:.2s;pointer-events:none}
+#toast{position:fixed;bottom:max(var(--spacing-24),env(safe-area-inset-bottom));left:50%;z-index:5;max-width:calc(100% - var(--spacing-32));width:max-content;padding:var(--spacing-12) var(--spacing-16);border-radius:var(--radius-m);background:var(--color-text-primary);color:var(--color-text-on-action);font:var(--text-label);opacity:0;transform:translate(-50%,20px);transition:.2s;pointer-events:none;display:flex;align-items:center;gap:var(--spacing-16)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.show.has-action{pointer-events:auto}
+.toast__action{min-height:var(--size-touch);padding:0;border:0;background:none;color:inherit;font:var(--text-button);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Returning players (hub, after 12 hours away) */
+.returning{display:grid;gap:var(--spacing-12);margin-bottom:var(--spacing-24);padding:var(--spacing-16);border:var(--border-subtle) solid var(--color-border-subtle);border-radius:var(--radius-l);background:var(--color-surface-card)}
+.returning .z-caption{margin:calc(-1 * var(--spacing-8)) 0 0}
+.returning__players{display:flex;flex-wrap:wrap;gap:var(--spacing-8);margin:0;padding:0;list-style:none}
+.returning__actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--spacing-12)}
+.turn__game{display:none}
+@media(max-width:899px){.play-top h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.play-top{grid-template-columns:auto 1fr}.turn__game{display:inline}}
