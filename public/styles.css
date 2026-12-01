@@ -163,7 +163,8 @@ summary{cursor:pointer;font:var(--text-label);color:var(--color-text-accent);min
    above it: pinned to its top, as tall as it, so it ends on the keyboard instead of floating. */
 @media(max-width:599px){
   .z-sheet{width:100%;max-width:none;margin:0;inset:auto 0 0 0;max-height:calc(100dvh - var(--spacing-24));border-width:var(--border-standard) 0 0;border-radius:var(--radius-xl) var(--radius-xl) 0 0;padding:var(--spacing-8) var(--spacing-16) max(var(--spacing-16),env(safe-area-inset-bottom))}
-  .z-sheet.keyboard-open{top:calc(var(--visible-top,0px) + var(--spacing-24));bottom:auto;height:calc(var(--visible-height,100dvh) - var(--spacing-24));max-height:none;padding-bottom:var(--spacing-12);animation:none}
+  .z-sheet.keyboard-open{top:calc(var(--visible-top,0px) + var(--spacing-24));bottom:auto;height:calc(var(--visible-height,100dvh) - var(--spacing-24));max-height:none;padding-bottom:var(--spacing-64);animation:none}
+  /* 64 below the button: iOS Safari floats its address bar over the top of the keyboard */
   .z-sheet::before{content:'';display:block;flex:none;width:48px;height:4px;margin:0 auto var(--spacing-12);border-radius:var(--radius-full);background:var(--color-border-strong)}
   .z-sheet[open]{animation:sheet-in .2s ease-out}
   .z-sheet .dialog-head{margin-bottom:var(--spacing-12)}
