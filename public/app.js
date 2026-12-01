@@ -283,6 +283,14 @@ $('#confirm-cancel').onclick=()=>$('#confirm-dialog').close();
 $('#confirm-action').onclick=()=>{if(rolling)return;const run=onConfirm;onConfirm=null;$('#confirm-dialog').close();run?.();};
 $('#confirm-dialog').addEventListener('close',()=>{onConfirm=null;});
 $('#wipe-all').onclick=()=>confirmStep({title:'Alles wissen?',text:'De spelers en de stand van elk spel worden gewist.',confirm:'Alles wissen',run:()=>{const before=snapshot();$('#crew-dialog').close();returning=null;wipeAll();offerRestore('Alles gewist.',before);}});
+// On a phone the dialogs are bottom sheets. iOS keeps the layout viewport when the keyboard opens, so measure what
+// the keyboard covers and lift the sheet above it; the focused name field scrolls into view inside the list.
+if(window.visualViewport){
+  const vv=window.visualViewport;
+  const fit=()=>{const covered=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));const root=document.documentElement.style;root.setProperty('--keyboard',`${covered}px`);root.setProperty('--viewport-height',`${Math.round(vv.height)}px`);document.querySelectorAll('.z-sheet[open]').forEach(d=>d.classList.toggle('keyboard-open',covered>80));};
+  vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit();
+}
+$('#crew-fields').addEventListener('focusin',e=>{if(e.target instanceof HTMLInputElement)setTimeout(()=>e.target.closest('li')?.scrollIntoView({block:'nearest'}),250);});
 // Every dialog behaves the same: ✕, Escape or a tap on the backdrop closes it. Delegated on the document,
 // so dialogs rendered later (Feeling lucky) get it too.
 document.addEventListener('click',e=>{const dialog=e.target;if(!(dialog instanceof HTMLDialogElement)||!dialog.open)return;const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close();});
