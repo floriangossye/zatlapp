@@ -194,7 +194,7 @@ select.z-field__input { appearance: none; background-image: linear-gradient(45de
 
 /* ---------- Ornaments ---------- */
 .z-divider { display: flex; align-items: center; width: 100%; height: 26px; color: var(--color-border-ornament); }
-.z-divider::before, .z-divider::after { content: ''; flex: 1; border-top: var(--border-standard) solid currentColor; transform: translateY(calc(var(--border-standard) / -2)); }
+.z-divider::before, .z-divider::after { content: ''; flex: 1; border-top: var(--border-standard) solid currentColor; }
 .z-divider svg { flex: none; width: 128px; height: 26px; margin: 0 -2px; }
 .z-arch { border: var(--border-subtle) solid var(--color-border-ornament); background: var(--color-game-table); border-radius: 50% 50% var(--radius-l) var(--radius-l) / 40% 40% var(--radius-l) var(--radius-l); }
 
