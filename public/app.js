@@ -5,6 +5,7 @@ import * as P from './pietjesbak.js';
 import * as H from './paardenrace.js';
 const withRacePlayers=(s,next)=>H.withPlayers(s,next,MIN_PLAYERS);
 import {spelregels, metaLine, findSpelregel} from './spelregels.js';
+import {luckyMarkup, mountLucky} from './lucky-widget.js';
 const $ = s => document.querySelector(s);
 const KEY = 'zatlapp.v1';
 let players = [], game = null, undoStack = [], screen = 'hub', manual = false, rolling = false;
@@ -52,7 +53,7 @@ function rulesRow(r) {
   return `<li><a class="z-rules-row" href="#spelregels/${r.id}"><span class="z-rules-row__text"><span class="z-rules-row__title">${r.titel}</span><span class="z-rules-row__meta">${metaLine(r)}</span></span><span class="z-rules-row__go">Lezen <span aria-hidden="true">›</span></span></a></li>`;
 }
 function renderHub() {
-  $('#app').innerHTML = `<section class="hub"><h1 class="z-display">Wat spelen we vanavond?</h1>${returning?returningCard():''}<div class="hub-lists"><section aria-labelledby="games-title"><h2 class="sr-only" id="games-title">Spellen</h2><ul class="games">${games().map(gameCard).join('')}</ul></section>
+  $('#app').innerHTML = `<section class="hub"><div class="hub-intro"><h1 class="z-display">Wat spelen we vanavond?</h1>${returning?returningCard():''}${luckyMarkup()}</div><div class="hub-lists"><section aria-labelledby="games-title"><h2 class="sr-only" id="games-title">Spellen</h2><ul class="games">${games().map(gameCard).join('')}</ul></section>
   <div class="z-divider rules-divider" aria-hidden="true"><svg viewBox="96 0 128 26"><use href="/ds/ornaments.svg#whip" width="320" height="26"/></svg></div>
   <section class="rules-section" aria-labelledby="rules-index-title"><div class="rules-section__head">${gameArt['Zatkaart']}<div><h2 class="z-h2" id="rules-index-title">Kaartspelen</h2><p class="z-caption">Spelregels voor drankspelletjes met een boek kaarten.</p></div></div><ul class="rules-index">${spelregels.map(rulesRow).join('')}</ul></section></div></section>`;
   if(returning){
@@ -62,6 +63,7 @@ function renderHub() {
   $('#play-three').onclick = () => { crewTarget='three'; if(players.length < MIN_PLAYERS)openCrew(); else startGame(); };
   $('#play-piet').onclick = () => { crewTarget='piet'; if(players.length < MIN_PLAYERS)openCrew(); else startPiet(); };
   $('#play-race')?.addEventListener('click', () => { crewTarget='race'; if(players.length < MIN_PLAYERS)openCrew(); else startRace(); });
+  mountLucky($('#lucky'), {raceAvailable: H.RACES.length > 0, play: id => $({'3-man':'#play-three', pietjesbak:'#play-piet', paardenrace:'#play-race'}[id])?.click()});
 }
 function returningCard() {
   const days=Math.round((new Date().setHours(0,0,0,0)-new Date(returning.savedAt).setHours(0,0,0,0))/864e5);
