@@ -1,7 +1,7 @@
 import {animateDice} from './dice.js';
 import {gameArt} from './ds/game-art.js';
-import {icon} from './ds/icons.js';
-import {freshGame, resolveRoll, randomDie, playersFromCount, threeManRoleEvent, withPlayers, MIN_PLAYERS, MAX_PLAYERS} from './game.js';
+import {icon, playersButton} from './ds/icons.js';
+import {freshGame, resolveRoll, randomDie, threeManRoleEvent, withPlayers, renamePlayers, MIN_PLAYERS, MAX_PLAYERS} from './game.js';
 import * as P from './pietjesbak.js';
 import * as H from './paardenrace.js';
 const withRacePlayers=(s,next)=>H.withPlayers(s,next,MIN_PLAYERS);
@@ -61,9 +61,9 @@ function renderHub() {
     $('#same-players').onclick=()=>{returning=null;renderHub();};
     $('#new-players').onclick=()=>{const before=snapshot();returning=null;wipeAll();offerRestore('Alles gewist.',before);openCrew();};
   }
-  $('#play-three').onclick = () => { crewTarget='three'; if(players.length < MIN_PLAYERS)openCrew(); else startGame(); };
-  $('#play-piet').onclick = () => { crewTarget='piet'; if(players.length < MIN_PLAYERS)openCrew(); else startPiet(); };
-  $('#play-race')?.addEventListener('click', () => { crewTarget='race'; if(players.length < MIN_PLAYERS)openCrew(); else startRace(); });
+  $('#play-three').onclick = () => { crewTarget='three'; if(players.length < MIN_PLAYERS)openCrew(true); else startGame(); };
+  $('#play-piet').onclick = () => { crewTarget='piet'; if(players.length < MIN_PLAYERS)openCrew(true); else startPiet(); };
+  $('#play-race')?.addEventListener('click', () => { crewTarget='race'; if(players.length < MIN_PLAYERS)openCrew(true); else startRace(); });
   mountLucky($('#lucky'), {raceAvailable: H.RACES.length > 0, play: id => $({'3-man':'#play-three', pietjesbak:'#play-piet', paardenrace:'#play-race'}[id])?.click()});
 }
 function returningCard() {
@@ -93,7 +93,7 @@ function seat(p,i) {
 // Game screens get their own top bar: back, the Zatlapp mark with the game's name, and icon buttons.
 // Icons are decorative; every button carries its name in aria-label.
 function playTop(title) {
-  return `<header class="play-top"><button class="z-icon-button" id="back-hub" aria-label="Terug naar de spellen">${icon('back')}</button><div class="play-top__title"><img class="play-top__mark" src="/favicon.svg" alt="" width="24" height="24"><h1 class="z-h3">${title}</h1></div><div class="play-top__actions"><button class="z-icon-button" id="show-rules" aria-label="Spelregels">${icon('rules')}</button><button class="z-icon-button" id="new-game" aria-label="Opnieuw spelen">${icon('refresh')}</button><button class="z-icon-button" id="edit-crew" aria-label="Spelers aanpassen">${icon('players')}</button></div></header>
+  return `<header class="play-top"><button class="z-icon-button" id="back-hub" aria-label="Terug naar de spellen">${icon('back')}</button><div class="play-top__title"><img class="play-top__mark" src="/favicon.svg" alt="" width="24" height="24"><h1 class="z-h3">${title}</h1></div><div class="play-top__actions"><button class="z-icon-button" id="show-rules" aria-label="Spelregels">${icon('rules')}</button><button class="z-icon-button" id="new-game" aria-label="Opnieuw spelen">${icon('refresh')}</button><button class="z-icon-button" id="edit-crew" aria-label="${playersButton(players.length).label}">${playersButton(players.length).html}</button></div></header>
   <div class="z-divider play-divider" aria-hidden="true"><svg viewBox="96 0 128 26"><use href="/ds/ornaments.svg#whip" width="320" height="26"/></svg></div>`;
 }
 function renderGame() {
@@ -113,7 +113,7 @@ function renderGame() {
   </div></section>`;
   $('#back-hub').onclick=goHub;
   $('#show-rules').onclick=()=>$('#rules-dialog').showModal();
-  $('#edit-crew').onclick=openCrew;
+  $('#edit-crew').onclick=()=>openCrew();
   $('#new-game').onclick=openReset;
   $('#undo-button').onclick=()=>{if(!rolling&&undoStack.length){game=undoStack.pop();save();renderGame();}};
   $('#roll-button').onclick=()=>doRoll(randomDie(),randomDie());
@@ -140,7 +140,7 @@ async function doRoll(a,b) {
 }
 // After a roll, make sure the orders and the roll button are on screen (short phone viewports).
 function keepOrdersInView(){const el=$('.roll-controls');if(!el)return;const r=el.getBoundingClientRect();if(r.bottom>window.innerHeight)el.scrollIntoView({block:'end',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
-function render() {$('#crew-count').textContent=players.length;document.body.classList.toggle('is-playing',['game','piet','race'].includes(screen));if(screen!=='race')stopRaceTimer();screen==='game'?renderGame():screen==='piet'?renderPiet():screen==='race'?renderRace():screen==='rules'?renderRules():renderHub();}
+function render() {updateCrewNav();document.body.classList.toggle('is-playing',['game','piet','race'].includes(screen));if(screen!=='race')stopRaceTimer();screen==='game'?renderGame():screen==='piet'?renderPiet():screen==='race'?renderRace():screen==='rules'?renderRules():renderHub();}
 
 // ---------- Spelregels (alleen lezen) ----------
 let rulesId = null;
@@ -194,52 +194,89 @@ let onConfirm=null;
 function confirmStep({title,text,confirm,run}){$('#confirm-title').textContent=title;$('#confirm-text').textContent=text;$('#confirm-action').textContent=confirm;onConfirm=run;$('#confirm-dialog').showModal();}
 function restart(){const before=snapshot();if(screen==='race'){stopRaceTimer();paard=H.freshPaardenrace(players);}else if(screen==='piet'){piet=P.freshPietjesbak(players);pietHistory=[];}else{game=freshGame(players);undoStack=[];}save();render();offerRestore('Opnieuw begonnen.',before);}
 function openReset(){if(rolling)return;confirmStep({title:'Opnieuw spelen?',text:screen==='race'?'De races komen in een nieuwe volgorde en de inzetten zijn weg. De spelers blijven.':screen==='piet'?'Alle streepjes staan terug op 9. De spelers blijven.':'Worpen en 3-man worden gewist. De spelers blijven.',confirm:'Opnieuw spelen',run:restart});}
-function openCrew() {if(rolling)return;renderPlayers();$('#crew-dialog').showModal();}
-function renderPlayers() {
-  const count = Math.min(MAX_PLAYERS, Math.max(MIN_PLAYERS, players.length || 4));
-  $('#player-count').innerHTML = Array.from({length:MAX_PLAYERS-MIN_PLAYERS+1}, (_,i) => i+MIN_PLAYERS).map(n => `<option value="${n}" ${n===count?'selected':''}>${n} spelers</option>`).join('');
-  $('#player-list').innerHTML=players.map((p,i)=>`<li class="z-player-row">${avatar(p)}<span class="z-player-row__text"><span class="z-player-row__name">${escape(p)}</span></span><span class="player-actions"><button class="z-button z-button--text" data-up="${i}" aria-label="${escape(p)} eerder aan de beurt" ${i===0?'disabled':''}>↑</button><button class="z-button z-button--text" data-remove="${i}" aria-label="${escape(p)} verwijderen">✕</button></span></li>`).join('') || '<li class="z-caption">Nog geen namen.</li>';
-  $('#roster-warning').textContent=pietRunning()?'Met andere spelers begint Pietjesbak opnieuw. 3-man speelt verder.':game?'3-man speelt verder met de nieuwe spelers.':'';
+// 'Wie doet er mee?': one list of seats. The count sets the number of fields, a name is optional
+// (empty stays 'Speler 3'). Nothing changes until the button; ✕, Escape or a tap next to it cancels.
+const EXAMPLES=['Lotte','Jens','Sarah','Tim','Elke','Bram','Nina','Wout','Fien','Arne'];
+const DEFAULT_COUNT=4;
+let crewStart=false; // opened from a game card: the button starts that game
+const unnamed=(name,i)=>name===`Speler ${i+1}`;
+function updateCrewNav(){const b=playersButton(players.length);$('#crew-nav').innerHTML=b.html;$('#crew-nav').setAttribute('aria-label',b.label);}
+function crewField(i,value=''){
+  const li=document.createElement('li');li.className='z-field';
+  li.innerHTML=`<label class="z-field__label" for="crew-name-${i}">Speler ${i+1}</label><div class="crew-field__row"><input class="z-field__input" id="crew-name-${i}" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="bv. ${EXAMPLES[i]}" aria-describedby="crew-error-${i}"><button class="z-button z-button--text" type="button" data-up="${i}" ${i===0?'disabled':''}>↑</button></div><p class="z-field__helper" id="crew-error-${i}" role="status"></p>`;
+  li.querySelector('input').value=value;return li;
+}
+const crewInputs=()=>[...$('#crew-fields').querySelectorAll('input')];
+function setCrewCount(n){
+  const list=$('#crew-fields');
+  while(list.children.length<n)list.append(crewField(list.children.length));
+  while(list.children.length>n)list.lastElementChild.remove();
+  $('#crew-total').textContent=n;
+  $('#crew-less').disabled=n<=MIN_PLAYERS;$('#crew-more').disabled=n>=MAX_PLAYERS;
+  crewInputs().forEach((input,i,all)=>input.enterKeyHint=i===all.length-1?'go':'next');
+  upLabels();
+}
+// ↑ swaps a seat with the one above: the player who moves keeps their name, turn and role.
+const upLabels=()=>$('#crew-fields').querySelectorAll('[data-up]').forEach(b=>{const i=Number(b.dataset.up);b.setAttribute('aria-label',`${crewInputs()[i].value.trim()||`Speler ${i+1}`} eerder aan de beurt`);});
+function openCrew(start=false) {
+  if(rolling)return;crewStart=start;
+  $('#crew-fields').innerHTML='';
+  const seats=players.length?players.map((p,i)=>unnamed(p,i)?'':p):[];
+  seats.forEach((name,i)=>$('#crew-fields').append(crewField(i,name)));
+  setCrewCount(Math.min(MAX_PLAYERS,Math.max(MIN_PLAYERS,seats.length||DEFAULT_COUNT)));
+  $('#roster-warning').textContent=pietRunning()?'Met meer of minder spelers begint Pietjesbak opnieuw.':'';
   $('#wipe-all').hidden=!players.length;
-  $('#crew-done').textContent=players.length<MIN_PLAYERS?`Nog ${MIN_PLAYERS-players.length} ${MIN_PLAYERS-players.length===1?'speler':'spelers'} nodig`:'Alle spelers zijn er';
-  $('#crew-done').disabled=players.length<MIN_PLAYERS;
-  $('#crew-count').textContent=players.length;
+  $('#crew-done').textContent=start?'Spelen':'Klaar';
+  $('#crew-dialog').showModal();
+  if(start)crewInputs()[0]?.focus();
 }
 // Pietjesbak with streepjes already won or lost: changing players restarts it, so ask first.
 const pietRunning=()=>!!piet&&piet.phase!=='done'&&JSON.stringify(piet)!==JSON.stringify(P.freshPietjesbak(piet.players));
 function changeRoster(next, after=()=>{}) {
+  const before=players, rename=v=>renamePlayers(v,before,next);
   const apply=()=>{
+    // A new name on the same seat is the same player: turns, roles and streepjes stay.
+    game=rename(game);piet=rename(piet);paard=rename(paard);pietHistory=rename(pietHistory);
     players=next;
     game=withPlayers(game,players);undoStack=[];
     if(piet&&JSON.stringify(piet.players)!==JSON.stringify(players)){piet=screen==='piet'&&players.length>=MIN_PLAYERS?P.freshPietjesbak(players):null;pietHistory=[];}
     if(paard&&JSON.stringify(paard.players)!==JSON.stringify(players))paard=withRacePlayers(paard,players);
-    save();renderPlayers();
+    save();
     if((screen==='game'&&!game)||(screen==='piet'&&!piet)||(screen==='race'&&!paard)){clearHash();screen='hub';}
     render();after();
   };
-  if(pietRunning()&&JSON.stringify(next)!==JSON.stringify(players))confirmStep({title:'Pietjesbak opnieuw starten?',text:'Met andere spelers begint Pietjesbak opnieuw. 3-man speelt verder.',confirm:'Opnieuw starten',run:apply});
+  if(pietRunning()&&rename(piet).players.length!==next.length)confirmStep({title:'Pietjesbak opnieuw starten?',text:'Met andere spelers begint Pietjesbak opnieuw. 3-man speelt verder.',confirm:'Opnieuw starten',run:apply});
   else apply();
 }
-const fieldError=msg=>{$('#player-error').textContent=msg;$('#add-player').classList.add('z-field--error');$('#player-name').setAttribute('aria-invalid','true');};
-$('#add-player').onsubmit=e=>{
-  e.preventDefault();const input=$('#player-name'), name=input.value.trim().replace(/\s+/g,' ');$('#player-error').textContent='';$('#add-player').classList.remove('z-field--error');$('#player-name').removeAttribute('aria-invalid');
-  if(!name){fieldError('Vul een naam in.');return;}
-  if(players.some(p=>p.toLocaleLowerCase()===name.toLocaleLowerCase())){fieldError('Die naam staat er al bij. Kies een andere.');return;}
-  if(players.length>=MAX_PLAYERS){fieldError(`Maximaal ${MAX_PLAYERS} spelers.`);return;}
-  changeRoster([...players,name],()=>{input.value='';input.focus();});
-};
-$('#player-list').onclick=e=>{const remove=e.target.closest('[data-remove]'),up=e.target.closest('[data-up]'),next=[...players];if(remove){next.splice(Number(remove.dataset.remove),1);changeRoster(next);}if(up){const i=Number(up.dataset.up);if(i>0){[next[i-1],next[i]]=[next[i],next[i-1]];changeRoster(next);}}};
-$('#quick-start').onsubmit=e=>{
+function crewError(i,msg){
+  crewInputs().forEach((input,j)=>{const field=input.closest('.z-field');const on=j===i;field.classList.toggle('z-field--error',on);on?input.setAttribute('aria-invalid','true'):input.removeAttribute('aria-invalid');$(`#crew-error-${j}`).textContent=on?msg:'';});
+  if(i>=0)crewInputs()[i].focus();
+}
+$('#crew-fields').addEventListener('input',upLabels);
+$('#crew-fields').addEventListener('click',e=>{
+  const up=e.target.closest('[data-up]');if(!up)return;
+  const i=Number(up.dataset.up),all=crewInputs();if(i<1)return;
+  [all[i-1].value,all[i].value]=[all[i].value,all[i-1].value];
+  upLabels();(i>1?up.closest('li').previousElementSibling.querySelector('[data-up]'):all[i-1]).focus();
+});
+$('#crew-less').onclick=()=>setCrewCount(crewInputs().length-1);
+$('#crew-more').onclick=()=>{setCrewCount(crewInputs().length+1);crewInputs().at(-1).focus();};
+$('#crew-fields').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||!(e.target instanceof HTMLInputElement))return;
+  const all=crewInputs(),i=all.indexOf(e.target);
+  if(i<all.length-1){e.preventDefault();all[i+1].focus();}
+});
+$('#crew-form').onsubmit=e=>{
   e.preventDefault();
-  let numberedPlayers;
-  try {numberedPlayers=playersFromCount(Number($('#player-count').value));}
-  catch(error) {toast(error.message);return;}
-  const go=()=>{$('#crew-dialog').close();startChosen();};
-  if(JSON.stringify(players)!==JSON.stringify(numberedPlayers))changeRoster(numberedPlayers,go);
-  else go();
+  const next=crewInputs().map((input,i)=>input.value.trim().replace(/\s+/g,' ')||`Speler ${i+1}`);
+  const seen=next.map(n=>n.toLocaleLowerCase()), dup=seen.findIndex((n,i)=>seen.indexOf(n)<i);
+  if(dup>=0){crewError(dup,'Die naam staat er al bij. Kies een andere.');return;}
+  crewError(-1);
+  const start=crewStart, done=()=>{$('#crew-dialog').close();if(start)startChosen();};
+  if(JSON.stringify(next)!==JSON.stringify(players))changeRoster(next,done);
+  else done();
 };
-$('#crew-done').onclick=()=>{$('#crew-dialog').close();startChosen();};
-$('#crew-nav').onclick=openCrew;
+$('#crew-nav').onclick=()=>openCrew();
 $('.brand').onclick=e=>{e.preventDefault();if(!rolling){clearHash();screen='hub';render();}};
 $('#confirm-cancel').onclick=()=>$('#confirm-dialog').close();
 $('#confirm-action').onclick=()=>{if(rolling)return;const run=onConfirm;onConfirm=null;$('#confirm-dialog').close();run?.();};
@@ -340,7 +377,7 @@ function renderPiet() {
   </div></section>`;
   $('#back-hub').onclick=goHub;
   $('#show-rules').onclick=()=>$('#piet-rules-dialog').showModal();
-  $('#edit-crew').onclick=openCrew;
+  $('#edit-crew').onclick=()=>openCrew();
   $('#new-game').onclick=openReset;
   $('#undo-button').onclick=()=>{if(!rolling&&pietHistory.length){piet=pietHistory.pop();save();renderPiet();}};
   $('#piet-again')?.addEventListener('click',restart);
@@ -455,7 +492,7 @@ function renderRace() {
   document.body.classList.remove('has-big-stage');
   $('#back-hub').onclick=goHub;
   $('#show-rules').onclick=()=>$('#race-rules-dialog').showModal();
-  $('#edit-crew').onclick=openCrew;
+  $('#edit-crew').onclick=()=>openCrew();
   $('#new-game').onclick=openReset;
   $('#stage-big')?.addEventListener('click',()=>setBigScreen(true));
   $('#stage-small')?.addEventListener('click',()=>setBigScreen(false));
