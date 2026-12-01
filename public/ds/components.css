@@ -191,3 +191,38 @@ li:last-child > .z-rules-row { border-bottom: 0; }
 .z-rules-row:hover .z-rules-row__go { text-decoration: underline; text-underline-offset: 4px; }
 
 @media (prefers-reduced-motion: reduce) { .z-button { transition: none; } .z-button:not(:disabled):active { transform: none; } }
+.z-game-art .a-nail { fill: var(--color-surface-page); }
+
+/* ---------- Step button · Icon=Min|Plus × State=Default|Hover|Pressed|Focus|Disabled (zelfde recept als Button/Secondary) ---------- */
+/* 36px zichtbaar, 44px raakvlak via het onzichtbare ::before. */
+.z-step-button { position: relative; display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; padding: 0; border-radius: var(--radius-full); border: var(--border-standard) solid var(--color-border-strong); background: none; color: var(--color-text-primary); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.z-step-button::before { content: ''; position: absolute; inset: -4px; }
+.z-step-button::after { content: ''; width: 12px; height: 2px; border-radius: 1px; background: currentColor; }
+.z-step-button--plus { background-image: linear-gradient(currentColor, currentColor); background-size: 2px 12px; background-position: center; background-repeat: no-repeat; }
+.z-step-button:not(:disabled):hover { background-color: var(--color-surface-subtle); }
+.z-step-button:not(:disabled):active { background-color: var(--color-surface-sunken); }
+.z-step-button:disabled { border-color: var(--color-border-subtle); color: var(--color-text-disabled); cursor: default; }
+
+/* ---------- Stepper: Step button · waarde · Step button. Leeg = "–" ---------- */
+.z-stepper { display: inline-flex; align-items: center; gap: var(--spacing-4); flex-shrink: 0; }
+.z-stepper__value { min-width: 24px; text-align: center; font: var(--text-body-strong); font-variant-numeric: tabular-nums; }
+
+/* ---------- Bet row (Paardenrace): naam + Stepper paard + Stepper slokken ---------- */
+.z-bet-row { display: flex; align-items: center; gap: var(--spacing-12); padding: var(--spacing-8) var(--spacing-12); border-radius: var(--radius-m); background: var(--color-surface-card); border: var(--border-subtle) solid var(--color-border-subtle); }
+.z-bet-row__text { display: grid; gap: var(--spacing-2); min-width: 0; flex: 1; }
+.z-bet-row__name { font: var(--text-body-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.z-bet-row__note { font: var(--text-caption); color: var(--color-text-secondary); }
+.z-bet-row__note:empty { display: none; }
+
+/* ---------- Race screen · State=Ready|Playing|Done (16:9 videovak) ---------- */
+.z-race-screen { position: relative; display: grid; place-content: center; gap: var(--spacing-4); aspect-ratio: 16 / 9; width: 100%; overflow: hidden; border-radius: var(--radius-l); text-align: center; padding: var(--spacing-16); }
+.z-race-screen--ready { background: var(--color-surface-sunken); border: var(--border-standard) solid var(--color-border-ornament); }
+.z-race-screen--playing { padding: 0; background: var(--color-game-felt); color: var(--color-text-on-feature); }
+.z-race-screen--done { background: var(--color-surface-feature); color: var(--color-text-on-feature); }
+.z-race-screen__title { font: var(--text-h3); margin: 0; }
+.z-race-screen--done .z-race-screen__title { font: var(--text-h2); letter-spacing: var(--text-h2-tracking); }
+.z-race-screen__hint { font: var(--text-caption); color: var(--color-text-secondary); margin: 0; }
+.z-race-screen--done .z-race-screen__hint { color: var(--color-text-on-feature); }
+.z-race-screen__video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* Verbergt de titelbalk van YouTube: daar staat soms de naam van de winnaar. Tikken gaat erdoor. */
+.z-race-screen__mask { position: absolute; inset: 0 0 auto; display: flex; align-items: center; height: 52px; padding: 0 var(--spacing-16); background: var(--color-surface-sunken); color: var(--color-text-accent); font: var(--text-label); pointer-events: none; }
