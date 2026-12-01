@@ -62,7 +62,14 @@ test('renamePlayers keeps seats: names in arrays and keys follow the new name',a
   const s={...freshGame(['Speler 1','Speler 2','Speler 3']),threeMan:'Speler 2',last:{player:'Speler 2'}};
   const n=renamePlayers(s,['Speler 1','Speler 2','Speler 3'],['Lotte','Jens','Speler 3','Speler 4']);
   assert.deepEqual(n.players,['Lotte','Jens','Speler 3']);assert.equal(n.threeMan,'Jens');assert.equal(n.last.player,'Jens');
-  assert.deepEqual(renamePlayers({Flo:1},['Flo','Sam'],['Sam','Flo']),{Sam:1});
+  assert.deepEqual(renamePlayers({Flo:1},['Flo','Sam'],['Lotte','Sam']),{Lotte:1});
   assert.equal(renamePlayers(null,['a'],['b']),null);
   assert.deepEqual(renamePlayers(['a'],['a'],['a']),['a']);
+});
+
+test('renamePlayers leaves moved players alone',async()=>{
+  const {renamePlayers}=await import('../public/game.js');
+  const s={players:['Flo','Sam','Kim'],threeMan:'Flo'};
+  assert.deepEqual(renamePlayers(s,['Flo','Sam','Kim'],['Sam','Flo','Kim']),s);
+  assert.deepEqual(renamePlayers(s,['Flo','Sam','Kim'],['Sam','Flo','Lotte']),{players:['Flo','Sam','Lotte'],threeMan:'Flo'});
 });

@@ -8,7 +8,8 @@ export function playersFromCount(count) {
 // Renames every player name (array values and object keys) so a running game keeps its turn and roles.
 export function renamePlayers(value, from, to) {
   const map = new Map();
-  from.forEach((name, i) => { if (i < to.length && name !== to[i]) map.set(name, to[i]); });
+  // A name that is still in the group (moved up or down) is the same player, not a rename.
+  from.forEach((name, i) => { if (i < to.length && name !== to[i] && !to.includes(name) && !from.includes(to[i])) map.set(name, to[i]); });
   if (!map.size || value == null) return value;
   const walk = v => typeof v === 'string' ? (map.has(v) ? map.get(v) : v)
     : Array.isArray(v) ? v.map(walk)

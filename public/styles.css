@@ -165,6 +165,9 @@ summary{cursor:pointer;font:var(--text-label);color:var(--color-text-accent);min
 .crew-count .z-button{min-width:var(--size-touch);padding:var(--spacing-8);font-size:22px}
 .crew-count__value{min-width:32px;text-align:center;font:var(--text-h3);color:var(--color-text-primary)}
 .crew-fields{list-style:none;margin:0;padding:0;display:grid;gap:var(--spacing-12)}
+.crew-field__row{display:flex;gap:var(--spacing-4);align-items:center}
+.crew-field__row .z-field__input{flex:1;min-width:0}
+.crew-field__row .z-button{min-width:var(--size-touch);font-size:20px}
 .crew-form .z-caption:empty{display:none}
 .crew-form .z-caption{margin:0}
 .wipe-all{display:flex;margin:var(--spacing-16) auto 0}

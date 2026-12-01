@@ -203,7 +203,7 @@ const unnamed=(name,i)=>name===`Speler ${i+1}`;
 function updateCrewNav(){const b=playersButton(players.length);$('#crew-nav').innerHTML=b.html;$('#crew-nav').setAttribute('aria-label',b.label);}
 function crewField(i,value=''){
   const li=document.createElement('li');li.className='z-field';
-  li.innerHTML=`<label class="z-field__label" for="crew-name-${i}">Speler ${i+1}</label><input class="z-field__input" id="crew-name-${i}" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="bv. ${EXAMPLES[i]}" aria-describedby="crew-error-${i}"><p class="z-field__helper" id="crew-error-${i}" role="status"></p>`;
+  li.innerHTML=`<label class="z-field__label" for="crew-name-${i}">Speler ${i+1}</label><div class="crew-field__row"><input class="z-field__input" id="crew-name-${i}" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="bv. ${EXAMPLES[i]}" aria-describedby="crew-error-${i}"><button class="z-button z-button--text" type="button" data-up="${i}" ${i===0?'disabled':''}>↑</button></div><p class="z-field__helper" id="crew-error-${i}" role="status"></p>`;
   li.querySelector('input').value=value;return li;
 }
 const crewInputs=()=>[...$('#crew-fields').querySelectorAll('input')];
@@ -214,7 +214,10 @@ function setCrewCount(n){
   $('#crew-total').textContent=n;
   $('#crew-less').disabled=n<=MIN_PLAYERS;$('#crew-more').disabled=n>=MAX_PLAYERS;
   crewInputs().forEach((input,i,all)=>input.enterKeyHint=i===all.length-1?'go':'next');
+  upLabels();
 }
+// ↑ swaps a seat with the one above: the player who moves keeps their name, turn and role.
+const upLabels=()=>$('#crew-fields').querySelectorAll('[data-up]').forEach(b=>{const i=Number(b.dataset.up);b.setAttribute('aria-label',`${crewInputs()[i].value.trim()||`Speler ${i+1}`} eerder aan de beurt`);});
 function openCrew(start=false) {
   if(rolling)return;crewStart=start;
   $('#crew-fields').innerHTML='';
@@ -249,6 +252,13 @@ function crewError(i,msg){
   crewInputs().forEach((input,j)=>{const field=input.closest('.z-field');const on=j===i;field.classList.toggle('z-field--error',on);on?input.setAttribute('aria-invalid','true'):input.removeAttribute('aria-invalid');$(`#crew-error-${j}`).textContent=on?msg:'';});
   if(i>=0)crewInputs()[i].focus();
 }
+$('#crew-fields').addEventListener('input',upLabels);
+$('#crew-fields').addEventListener('click',e=>{
+  const up=e.target.closest('[data-up]');if(!up)return;
+  const i=Number(up.dataset.up),all=crewInputs();if(i<1)return;
+  [all[i-1].value,all[i].value]=[all[i].value,all[i-1].value];
+  upLabels();(i>1?up.closest('li').previousElementSibling.querySelector('[data-up]'):all[i-1]).focus();
+});
 $('#crew-less').onclick=()=>setCrewCount(crewInputs().length-1);
 $('#crew-more').onclick=()=>{setCrewCount(crewInputs().length+1);crewInputs().at(-1).focus();};
 $('#crew-fields').addEventListener('keydown',e=>{
