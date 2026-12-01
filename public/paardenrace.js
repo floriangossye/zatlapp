@@ -64,9 +64,32 @@ const freshBets = players => players.map(() => ({horse: null, sips: MIN_SIPS}));
 // Every race the players choose in a new random order, one at a time.
 const freshTurns = (players, random) => shuffle(players.map((_, i) => i), random);
 
+// Shuffled race order where two races in a row come from different videos when possible:
+// one compilation shows the same horses in every race, so back to back they feel like a repeat.
+export function spreadOrder(races, random = Math.random) {
+  const left = new Map();
+  for (const i of shuffle(races.map((_, i) => i), random)) { const v = races[i].video; left.set(v, [...(left.get(v) || []), i]); }
+  const order = []; let prev = null;
+  while (order.length < races.length) {
+    const remaining = races.length - order.length;
+    const videos = [...left.keys()].filter(v => left.get(v).length);
+    // A video with more than half the remaining races must go now, or it ends up back to back.
+    const forced = videos.find(v => v !== prev && left.get(v).length * 2 > remaining);
+    const options = videos.filter(v => v !== prev);
+    let pick = forced;
+    if (!pick && options.length) {
+      let r = random() * options.reduce((n, v) => n + left.get(v).length, 0);
+      pick = options.find(v => (r -= left.get(v).length) < 0) ?? options[options.length - 1];
+    }
+    pick ??= videos[0];
+    order.push(left.get(pick).shift()); prev = pick;
+  }
+  return order;
+}
+
 export function freshPaardenrace(players, races = RACES, random = Math.random) {
   if (!races.length) throw new Error('Er staan nog geen races klaar.');
-  return {players: [...players], order: shuffle(races.map((_, i) => i), random), pos: 0, phase: 'look', bets: freshBets(players), turns: freshTurns(players, random), turn: 0};
+  return {players: [...players], order: spreadOrder(races, random), pos: 0, phase: 'look', bets: freshBets(players), turns: freshTurns(players, random), turn: 0};
 }
 
 // Done watching the horses being presented: on to the bets.
