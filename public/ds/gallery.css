@@ -4,6 +4,8 @@
 .g p.lede{color:var(--color-text-secondary);max-width:62ch;margin:var(--spacing-8) 0 var(--spacing-24)}
 .g .row{display:flex;flex-wrap:wrap;gap:var(--spacing-16);align-items:center}
 .g .stack{display:grid;gap:var(--spacing-8);max-width:360px}
+.g .row > .z-field{flex:1 1 240px}
+.g .z-field__input{box-sizing:border-box}
 .g .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--spacing-16)}
 .g .sw{display:grid;gap:var(--spacing-4);font:var(--text-caption);color:var(--color-text-secondary)}
 .g .sw b{font:var(--text-label);color:var(--color-text-primary);overflow-wrap:anywhere}
@@ -36,6 +38,7 @@
 .s-color-focus-ring{background:var(--color-focus-ring)}
 .s-color-role-bg{background:var(--color-role-bg)}
 .s-color-role-fg{background:var(--color-role-fg)}
+.s-color-status-danger{background:var(--color-status-danger)}
 .s-color-game-die-face{background:var(--color-game-die-face)}
 .s-color-game-die-edge{background:var(--color-game-die-edge)}
 .s-color-game-pip{background:var(--color-game-pip)}
