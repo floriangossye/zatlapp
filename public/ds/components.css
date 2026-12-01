@@ -51,10 +51,22 @@
   min-width: var(--size-touch); height: var(--size-touch); padding: 0 var(--spacing-8);
   border: 0; border-radius: var(--radius-m); background: none; color: var(--color-text-primary);
   cursor: pointer; transition: background-color .15s; -webkit-tap-highlight-color: transparent;
+  position: relative;
 }
 .z-icon-button:not(:disabled):hover { background: var(--color-surface-subtle); }
 .z-icon-button:not(:disabled):active { background: var(--color-surface-card); }
 .z-icon-button:disabled { color: var(--color-text-disabled); cursor: default; }
+
+/* ---------- Badge · count on an Icon button, top right ---------- */
+/* Neutral on purpose: yellow is only for the next action. Always aria-hidden; the button's aria-label has the count. */
+.z-badge {
+  position: absolute; top: 2px; left: 24px; display: grid; place-items: center;
+  min-width: 20px; height: 20px; padding: 0 var(--spacing-4); border-radius: var(--radius-full);
+  background: var(--color-text-primary); color: var(--color-surface-page);
+  font: var(--text-label); font-size: 12px; line-height: 16px;
+  box-shadow: 0 0 0 var(--border-strong) var(--color-surface-page);
+}
+.z-icon-button:disabled .z-badge { background: var(--color-text-disabled); }
 
 /* ---------- Avatar · State=Default|Current|Disabled × Tone=Neutral|Role ---------- */
 .z-avatar {

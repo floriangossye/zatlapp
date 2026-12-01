@@ -61,13 +61,15 @@ De hosting is nog niet geactiveerd vanuit deze checkout: aanmelden en het juiste
 
 ## Spelers
 
-3-man kan direct starten met alleen het aantal spelers (3–10). De app gebruikt dan Speler 1, Speler 2, enzovoort, volgens de zitvolgorde. Namen toevoegen blijft optioneel via **Namen toevoegen**. De gekozen spelers en de stand van elk spel blijven lokaal bewaard.
+Kies je een spel zonder spelers, dan vraagt de app meteen **Wie doet er mee?**. Daar kies je het aantal (3–10, standaard 4) met − en +, en elke plaats heeft een naamveld. Namen zijn optioneel: een leeg veld blijft Speler 1, Speler 2, enzovoort, volgens de zitvolgorde. Er verandert niets tot je op **Spelen** (of **Klaar** via het spelers-icoon) tikt. Een nieuwe naam op dezelfde plaats is dezelfde speler: beurt, 3-man en streepjes blijven. De gekozen spelers en de stand van elk spel blijven lokaal bewaard.
+
+**Spelers-icoon:** op home en in elk spel dezelfde iconknop. Met spelers staat het aantal in een badge (`aria-label` "Spelers, 4"), zonder spelers een icoon met + ("Spelers toevoegen").
 
 ## Spel beheren
 
-- **Kop van een spel:** terug naar de spellen (chevron), het Zatlapp-icoon met de naam van het spel, en iconknoppen voor Spelregels, Opnieuw spelen en Spelers aanpassen. Elke iconknop heeft een `aria-label`.
+- **Kop van een spel:** terug naar de spellen (chevron), het Zatlapp-icoon met de naam van het spel, en iconknoppen voor Spelregels, Opnieuw spelen en Spelers. Elke iconknop heeft een `aria-label`.
 - **Opnieuw spelen** (iconknop bovenaan in elk spel): worpen en rollen terug naar het begin, de spelers blijven.
-- **Spelers wijzigen tijdens een spel:** 3-man speelt verder (beurt en 3-man blijven, wie vertrekt verliest zijn rol). Pietjesbak vraagt eerst of je opnieuw wilt starten.
+- **Spelers wijzigen tijdens een spel:** 3-man speelt verder (beurt en 3-man blijven, wie vertrekt verliest zijn rol). Pietjesbak vraagt eerst of je opnieuw wilt starten als het aantal spelers verandert; een naam aanpassen kan zonder.
 - **Alles wissen** (onderaan in Spelers): spelers en de stand van elk spel weg.
 - **Nieuwe avond:** na 12 uur zonder spelen vraagt de hub *Zelfde spelers als vorige keer?* met Verder spelen of Nieuwe groep.
 - Na elke reset kun je 5 seconden lang **Terugzetten**.

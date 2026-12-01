@@ -12,28 +12,24 @@
 <body class="z-app">
 <header class="header">
   <a class="brand" href="#" aria-label="Zatlapp, naar de spellen"><img class="brand__mark" src="/favicon.svg" alt="" width="32" height="32"><span class="brand__name">Zatlapp<span aria-hidden="true">.</span></span></a>
-  <button class="z-button z-button--secondary z-button--small" id="crew-nav">Spelers <span class="z-chip z-chip--active" id="crew-count">0</span></button>
+  <button class="z-icon-button" id="crew-nav" aria-label="Spelers toevoegen"></button>
 </header>
 <div class="z-divider header-divider" aria-hidden="true"><svg viewBox="96 0 128 26"><use href="/ds/ornaments.svg#whip" width="320" height="26"/></svg></div>
 <main id="app"></main>
 
 <dialog id="crew-dialog" aria-labelledby="crew-title">
   <form method="dialog" class="dialog-head"><h2 class="z-h2" id="crew-title">Wie doet er mee?</h2><button class="z-button z-button--text" aria-label="Sluiten">✕</button></form>
-  <form id="quick-start" class="quick-start z-field">
-    <label class="z-field__label" for="player-count">Aantal spelers</label>
-    <select class="z-field__input" id="player-count" name="players" required></select>
-    <button class="z-button z-button--primary z-button--wide" type="submit">Spelen!</button>
-  </form>
-  <details class="named-players"><summary>Namen toevoegen</summary>
-    <form id="add-player" class="add-player z-field">
-      <label class="z-field__label" for="player-name">Naam van speler</label>
-      <div class="add-row"><input class="z-field__input" id="player-name" name="player" placeholder="bv. Lotte" maxlength="24" autocomplete="off" required aria-describedby="player-error"><button class="z-button z-button--secondary" type="submit" aria-label="Iemand toevoegen">+</button></div>
-      <p id="player-error" class="z-field__helper" role="status"></p>
-    </form>
-    <ol id="player-list" class="player-list"></ol>
+  <form id="crew-form" class="crew-form" novalidate>
+    <div class="crew-count" role="group" aria-labelledby="crew-count-label">
+      <span class="z-field__label" id="crew-count-label">Aantal spelers</span>
+      <button class="z-button z-button--secondary" type="button" id="crew-less" aria-label="Eén speler minder">−</button>
+      <output class="crew-count__value" id="crew-total" aria-live="polite">4</output>
+      <button class="z-button z-button--secondary" type="button" id="crew-more" aria-label="Eén speler meer">+</button>
+    </div>
+    <ol class="crew-fields" id="crew-fields"></ol>
     <p id="roster-warning" class="z-caption"></p>
-    <button class="z-button z-button--primary z-button--wide" id="crew-done">Alle spelers zijn er</button>
-  </details>
+    <button class="z-button z-button--primary z-button--wide" type="submit" id="crew-done">Spelen</button>
+  </form>
   <button class="z-button z-button--text wipe-all" id="wipe-all" hidden>Alles wissen</button>
 </dialog>
 

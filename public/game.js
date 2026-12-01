@@ -4,6 +4,19 @@ export function playersFromCount(count) {
   if (!Number.isInteger(count) || count < MIN_PLAYERS || count > MAX_PLAYERS) throw new Error(`Kies ${MIN_PLAYERS} tot ${MAX_PLAYERS} spelers.`);
   return Array.from({length: count}, (_, i) => `Speler ${i + 1}`);
 }
+// Names typed in 'Wie doet er mee?' are seats: a new name on the same seat is the same player.
+// Renames every player name (array values and object keys) so a running game keeps its turn and roles.
+export function renamePlayers(value, from, to) {
+  const map = new Map();
+  // A name that is still in the group (moved up or down) is the same player, not a rename.
+  from.forEach((name, i) => { if (i < to.length && name !== to[i] && !to.includes(name) && !from.includes(to[i])) map.set(name, to[i]); });
+  if (!map.size || value == null) return value;
+  const walk = v => typeof v === 'string' ? (map.has(v) ? map.get(v) : v)
+    : Array.isArray(v) ? v.map(walk)
+    : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [map.has(k) ? map.get(k) : k, walk(x)]))
+    : v;
+  return walk(value);
+}
 export function threeManRoleEvent(player, multiplier) {
   return {type:'role',title:multiplier===2?`${player}, dubbel gesjareld.`:`${player}, je bent gesjareld.`,text:multiplier===2?'Dubbel 3-man: twee slokken per keer.':'Jij bent 3-man, tot iemand anders 2–1 smijt.'};
 }
