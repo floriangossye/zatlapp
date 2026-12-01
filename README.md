@@ -73,6 +73,7 @@ Kies je een spel zonder spelers, dan vraagt de app meteen **Wie doet er mee?**. 
 - **Alles wissen** (onderaan in Spelers): spelers en de stand van elk spel weg.
 - **Nieuwe avond:** na 12 uur zonder spelen vraagt de hub *Zelfde spelers als vorige keer?* met Verder spelen of Nieuwe groep.
 - Na elke reset kun je 5 seconden lang **Terugzetten**.
+- **Sheet of modal:** een selectie (Spelers, Feeling Lucky?) is op gsm (smaller dan 600px) een sheet onderaan en op desktop een modal; geef de `<dialog>` de klasse `z-sheet`. Bevestigingen (Opnieuw spelen?, Alles wissen?) en Spelregels blijven altijd een modal. Opent het toetsenbord, dan schuift de sheet mee omhoog en scrolt enkel de inhoud. Figma: 🧩 Components › Molecules/Sheet.
 - **Dialogen** gedragen zich overal hetzelfde: sluiten met ✕, Escape of een tik naast de dialoog. Dat zit op één plek in `app.js`, ook voor dialogen die later verschijnen.
 
 ## Regels in deze POC
