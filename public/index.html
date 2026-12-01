@@ -26,7 +26,8 @@
       <output class="crew-count__value" id="crew-total" aria-live="polite">4</output>
       <button class="z-button z-button--secondary" type="button" id="crew-more" aria-label="Eén speler meer">+</button>
     </div>
-    <ol class="crew-fields" id="crew-fields"></ol>
+    <button class="z-button z-button--text crew-names-toggle" type="button" id="crew-names-toggle" aria-expanded="false" aria-controls="crew-fields">Namen toevoegen</button>
+    <ol class="crew-fields" id="crew-fields" hidden></ol>
     <p id="roster-warning" class="z-caption"></p>
     <button class="z-button z-button--primary z-button--wide" type="submit" id="crew-done">Spelen</button>
   </form>
