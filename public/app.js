@@ -225,12 +225,14 @@ function openCrew(start=false) {
   const seats=players.length?players.map((p,i)=>unnamed(p,i)?'':p):[];
   seats.forEach((name,i)=>$('#crew-fields').append(crewField(i,name)));
   setCrewCount(Math.min(MAX_PLAYERS,Math.max(MIN_PLAYERS,seats.length||DEFAULT_COUNT)));
+  // Names are optional: the fields stay folded away until someone wants them, or when names were given before.
+  showNames(seats.some(Boolean));
   $('#roster-warning').textContent=pietRunning()?'Met meer of minder spelers begint Pietjesbak opnieuw.':'';
   $('#wipe-all').hidden=!players.length;
   $('#crew-done').textContent=start?'Spelen':'Klaar';
   $('#crew-dialog').showModal();
-  if(start)crewInputs()[0]?.focus();
 }
+function showNames(show){$('#crew-fields').hidden=!show;$('#crew-names-toggle').hidden=show;$('#crew-names-toggle').setAttribute('aria-expanded',String(show));}
 // Pietjesbak with streepjes already won or lost: changing players restarts it, so ask first.
 const pietRunning=()=>!!piet&&piet.phase!=='done'&&JSON.stringify(piet)!==JSON.stringify(P.freshPietjesbak(piet.players));
 function changeRoster(next, after=()=>{}) {
@@ -260,8 +262,9 @@ $('#crew-fields').addEventListener('click',e=>{
   [all[i-1].value,all[i].value]=[all[i].value,all[i-1].value];
   upLabels();(i>1?up.closest('li').previousElementSibling.querySelector('[data-up]'):all[i-1]).focus();
 });
+$('#crew-names-toggle').onclick=()=>{showNames(true);crewInputs()[0]?.focus();};
 $('#crew-less').onclick=()=>setCrewCount(crewInputs().length-1);
-$('#crew-more').onclick=()=>{setCrewCount(crewInputs().length+1);crewInputs().at(-1).focus();};
+$('#crew-more').onclick=()=>{setCrewCount(crewInputs().length+1);if(!$('#crew-fields').hidden)crewInputs().at(-1).focus();};
 $('#crew-fields').addEventListener('keydown',e=>{
   if(e.key!=='Enter'||!(e.target instanceof HTMLInputElement))return;
   const all=crewInputs(),i=all.indexOf(e.target);
