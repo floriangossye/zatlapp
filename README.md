@@ -26,6 +26,7 @@ npm test
 | `public/ds/ornaments.svg` | Zweepslag-ornament (Horta) |
 | `public/ds.html` | Galerij met alle onderdelen live: `/ds.html` |
 | `public/styles.css` | Alleen layout van de app; geen eigen kleuren |
+| `design/copy.md` | Copy-foundation: stem, woordenlijst, verboden woorden en patronen voor knoppen, fouten en dialogen. `tests/copy.test.js` faalt op verboden woorden zoals *gewoon* |
 
 Een token wijzigen: pas de variabele aan in Figma en vraag Claude in het Zatlapp-project om **"sync tokens"**. Claude exporteert de variabelen via de Figma-koppeling naar `design/figma-tokens.json`, draait `npm run tokens` en opent een PR. (De Figma-variabelen-API voor automatische export bestaat alleen op Figma Enterprise.) `npm test` faalt als `tokens.css` niet meer overeenkomt met de export, als componenten een token gebruiken dat niet in Figma bestaat, of als er primitieven of losse hexkleuren in componenten staan.
 

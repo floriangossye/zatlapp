@@ -163,7 +163,7 @@ function renderPlayers() {
   $('#player-count').innerHTML = Array.from({length:MAX_PLAYERS-MIN_PLAYERS+1}, (_,i) => i+MIN_PLAYERS).map(n => `<option value="${n}" ${n===count?'selected':''}>${n} spelers</option>`).join('');
   $('#player-list').innerHTML=players.map((p,i)=>`<li class="z-player-row">${avatar(p)}<span class="z-player-row__text"><span class="z-player-row__name">${escape(p)}</span></span><span class="player-actions"><button class="z-button z-button--text" data-up="${i}" aria-label="${escape(p)} eerder aan de beurt" ${i===0?'disabled':''}>↑</button><button class="z-button z-button--text" data-remove="${i}" aria-label="${escape(p)} verwijderen">✕</button></span></li>`).join('') || '<li class="z-caption">Nog geen namen.</li>';
   $('#roster-warning').textContent=game?'Spelers wijzigen start een nieuwe partij.':'';
-  $('#crew-done').textContent=players.length<MIN_PLAYERS?`Nog minstens ${MIN_PLAYERS} man nodig`:'Alle spelers zijn er';
+  $('#crew-done').textContent=players.length<MIN_PLAYERS?`Nog ${MIN_PLAYERS-players.length} ${MIN_PLAYERS-players.length===1?'speler':'spelers'} nodig`:'Alle spelers zijn er';
   $('#crew-done').disabled=players.length<MIN_PLAYERS;
   $('#crew-count').textContent=players.length;
 }
@@ -172,7 +172,7 @@ const fieldError=msg=>{$('#player-error').textContent=msg;$('#add-player').class
 $('#add-player').onsubmit=e=>{
   e.preventDefault();const input=$('#player-name'), name=input.value.trim().replace(/\s+/g,' ');$('#player-error').textContent='';$('#add-player').classList.remove('z-field--error');$('#player-name').removeAttribute('aria-invalid');
   if(!name){fieldError('Vul een naam in.');return;}
-  if(players.some(p=>p.toLocaleLowerCase()===name.toLocaleLowerCase())){fieldError('Die naam staat er al tussen.');return;}
+  if(players.some(p=>p.toLocaleLowerCase()===name.toLocaleLowerCase())){fieldError('Die naam staat er al bij. Kies een andere.');return;}
   if(players.length>=MAX_PLAYERS){fieldError(`Maximaal ${MAX_PLAYERS} spelers.`);return;}
   players.push(name);input.value='';rosterChanged();input.focus();
 };
@@ -247,10 +247,10 @@ function pietLines() {
   }
   const best=P.toBeat(s);
   if(best)lines.push(line(best.score.kind==='punten'?'↑':'★',`Te kloppen: ${best.score.kind==='punten'?`${best.score.label} punten`:best.score.label.toLowerCase()} (${name(best.player)})`));
-  if(s.dice[0]&&s.throws>0){const sc=P.scoreThrow(s.dice);lines.push(line('•',`Ge hebt nu ${sc.kind==='punten'?`${sc.label} punten`:sc.label.toLowerCase()}${best&&sc.rank<=best.score.rank?', nog niet genoeg':''}.`));}
+  if(s.dice[0]&&s.throws>0){const sc=P.scoreThrow(s.dice);lines.push(line('•',`Je hebt nu ${sc.kind==='punten'?`${sc.label} punten`:sc.label.toLowerCase()}${best&&sc.rank<=best.score.rank?', nog niet genoeg':''}.`));}
   const me=P.currentPlayer(s);
   if(s.stoef.includes(me))lines.push(line('!',`${name(me)} stoeft! Niet gewonnen? Dan komen er 2 streepjes bij.`,true));
-  if(!lines.length)lines.push(`<p class="z-caption">Smijt om te beginnen. Zeker van uw stuk? Stoef!</p>`);
+  if(!lines.length)lines.push(`<p class="z-caption">Smijt om te beginnen. Zeker van je stuk? Stoef!</p>`);
   return lines.join('');
 }
 function renderPiet() {
