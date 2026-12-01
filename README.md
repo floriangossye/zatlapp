@@ -131,7 +131,7 @@ Een aparte sectie op de hub met de regels van drankspelletjes met een boek kaart
 
 ## Feeling lucky
 
-Widget bovenaan de hub: kies een zwaarte (Rustig, Bien Cuit, Morsdood), zet *Boek kaarten bij de hand* aan of uit en druk op **Kies een spel**. De app kiest willekeurig een spel van die zwaarte, nooit twee keer na elkaar hetzelfde. Een app-spel krijgt **Spelen**, een kaartspel **Regels lezen**. **Ander spel** kiest opnieuw.
+Een smalle rij *Feeling lucky* onder de titel van de hub opent een dialoog: kies een zwaarte (Rustig, Bien Cuit, Morsdood), zet *Boek kaarten bij de hand* aan of uit en druk op **Kies een spel**. De app kiest willekeurig een spel van die zwaarte, nooit twee keer na elkaar hetzelfde. Een app-spel krijgt **Spelen**, een kaartspel **Regels lezen**. **Ander spel** kiest opnieuw.
 
 | Zwaarte | Zonder kaarten | Met een boek kaarten erbij |
 | --- | --- | --- |
@@ -141,7 +141,7 @@ Widget bovenaan de hub: kies een zwaarte (Rustig, Bien Cuit, Morsdood), zet *Boe
 
 - Regels in `public/lucky.js` (puur, getest in `tests/lucky.test.js`), widget in `public/lucky-widget.js`. Kaartspelen halen hun zwaarte uit `spelregels.js`.
 - De gekozen zwaarte en de kaartenschakelaar blijven bewaard onder `zatlapp.lucky` in `localStorage`.
-- Ontwerp in Figma: 📱 Patterns › *Mobile/Hub/Feeling lucky/…*; componenten *Segment*, *Segmented control*, *Toggle* en *Toggle row* (🧩 Components › Molecules/Feeling lucky).
+- Ontwerp in Figma: 📱 Patterns › *Mobile/Hub/Feeling lucky/…*; schermen *Mobile/Hub/Feeling lucky compact/…*; componenten *Segment*, *Segmented control*, *Toggle* en *Toggle row* (🧩 Components › Molecules/Feeling lucky).
 
 ## Dobbelanimatie
 
