@@ -246,7 +246,9 @@ $('#confirm-cancel').onclick=()=>$('#confirm-dialog').close();
 $('#confirm-action').onclick=()=>{if(rolling)return;const run=onConfirm;onConfirm=null;$('#confirm-dialog').close();run?.();};
 $('#confirm-dialog').addEventListener('close',()=>{onConfirm=null;});
 $('#wipe-all').onclick=()=>confirmStep({title:'Alles wissen?',text:'De spelers en de stand van elk spel worden gewist.',confirm:'Alles wissen',run:()=>{const before=snapshot();$('#crew-dialog').close();returning=null;wipeAll();offerRestore('Alles gewist.',before);}});
-for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',e=>{if(e.target===dialog){const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close();}});
+// Every dialog behaves the same: ✕, Escape or a tap on the backdrop closes it. Delegated on the document,
+// so dialogs rendered later (Feeling lucky) get it too.
+document.addEventListener('click',e=>{const dialog=e.target;if(!(dialog instanceof HTMLDialogElement)||!dialog.open)return;const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close();});
 
 // ---------- Pietjesbak ----------
 const PIET_TOO_MANY = 6;
