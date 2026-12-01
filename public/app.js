@@ -283,12 +283,18 @@ $('#confirm-cancel').onclick=()=>$('#confirm-dialog').close();
 $('#confirm-action').onclick=()=>{if(rolling)return;const run=onConfirm;onConfirm=null;$('#confirm-dialog').close();run?.();};
 $('#confirm-dialog').addEventListener('close',()=>{onConfirm=null;});
 $('#wipe-all').onclick=()=>confirmStep({title:'Alles wissen?',text:'De spelers en de stand van elk spel worden gewist.',confirm:'Alles wissen',run:()=>{const before=snapshot();$('#crew-dialog').close();returning=null;wipeAll();offerRestore('Alles gewist.',before);}});
-// On a phone the dialogs are bottom sheets. iOS keeps the layout viewport when the keyboard opens, so measure what
-// the keyboard covers and lift the sheet above it; the focused name field scrolls into view inside the list.
+// On a phone selections are bottom sheets. With the keyboard open, the sheet fills the visible part above it
+// (visualViewport top and height), so it ends on the keyboard; the focused name field scrolls into view in the list.
 if(window.visualViewport){
-  const vv=window.visualViewport;
-  const fit=()=>{const covered=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));const root=document.documentElement.style;root.setProperty('--keyboard',`${covered}px`);root.setProperty('--viewport-height',`${Math.round(vv.height)}px`);document.querySelectorAll('.z-sheet[open]').forEach(d=>d.classList.toggle('keyboard-open',covered>80));};
-  vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit();
+  const vv=window.visualViewport;let full=vv.height;
+  const fit=()=>{
+    const open=document.activeElement instanceof HTMLInputElement&&full-vv.height>120;
+    if(!open)full=Math.max(vv.height,window.innerHeight);
+    const root=document.documentElement.style;root.setProperty('--visible-top',`${Math.round(vv.offsetTop)}px`);root.setProperty('--visible-height',`${Math.round(vv.height)}px`);
+    document.querySelectorAll('.z-sheet').forEach(d=>d.classList.toggle('keyboard-open',open&&d.open));
+  };
+  vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);window.addEventListener('orientationchange',()=>{full=0;setTimeout(fit,300);});
+  document.addEventListener('focusout',()=>setTimeout(fit,100));fit();
 }
 $('#crew-fields').addEventListener('focusin',e=>{if(e.target instanceof HTMLInputElement)setTimeout(()=>e.target.closest('li')?.scrollIntoView({block:'nearest'}),250);});
 // Every dialog behaves the same: ✕, Escape or a tap on the backdrop closes it. Delegated on the document,
