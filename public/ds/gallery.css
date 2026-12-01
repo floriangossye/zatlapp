@@ -38,6 +38,7 @@
 .s-color-focus-ring{background:var(--color-focus-ring)}
 .s-color-role-bg{background:var(--color-role-bg)}
 .s-color-role-fg{background:var(--color-role-fg)}
+.s-color-status-danger{background:var(--color-status-danger)}
 .s-color-game-die-face{background:var(--color-game-die-face)}
 .s-color-game-die-edge{background:var(--color-game-die-edge)}
 .s-color-game-pip{background:var(--color-game-pip)}

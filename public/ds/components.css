@@ -24,7 +24,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 .z-button:not(:disabled):active { transform: translateY(2px); }
-.z-button--primary:not(:disabled):active { box-shadow: none; transform: translateY(3px); }
 .z-button--secondary:not(:disabled):active { background: var(--color-surface-sunken); }
 .z-button--text:not(:disabled):active { background: var(--color-surface-card); }
 .z-button:disabled { cursor: default; }
