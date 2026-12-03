@@ -203,7 +203,7 @@ select.z-field__input { appearance: none; background-image: linear-gradient(45de
 .z-divider svg { flex: none; width: 128px; height: 26px; margin: 0 -2px; }
 .z-arch { border: var(--border-subtle) solid var(--color-border-ornament); background: var(--color-game-table); border-radius: 50% 50% var(--radius-l) var(--radius-l) / 40% 40% var(--radius-l) var(--radius-l); }
 
-/* ---------- Pattern: Game card (reference composition, not a DS atom) ---------- */
+/* ---------- Pattern: Game card · Tone=Default|Feature (Figma: _Patterns/Game card, local, not published). Feature = the game you're busy with. ---------- */
 .z-game-card { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: var(--spacing-12); width: 100%; padding: var(--spacing-16); border-radius: var(--radius-l); background: var(--color-surface-card); border: var(--border-subtle) solid var(--color-border-subtle); color: inherit; text-align: left; font: inherit; cursor: pointer; }
 .z-game-card--feature { background: var(--color-surface-feature); border: var(--border-standard) solid var(--color-border-ornament); }
 .z-game-card:disabled { cursor: default; }

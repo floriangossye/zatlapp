@@ -42,13 +42,14 @@ const initials = name => escape(/^Speler (\d+)$/.exec(name)?.[1] || name.trim().
 function avatar(name, ...states) {return `<span class="z-avatar${states.filter(Boolean).map(st=>` z-avatar--${st}`).join('')}" aria-hidden="true">${initials(name)}</span>`;}
 const pips = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const games = () => [
-  {id:'play-three', title:'3-man', meta:'3-10 spelers · Dorstig zijn!', chip:game?'Verder spelen':'', tone:'active', art:'3-man', feature:true},
+  {id:'play-three', title:'3-man', meta:'3-10 spelers · Dorstig zijn!', chip:game?'Verder spelen':'', tone:'active', art:'3-man'},
   {id:'play-piet', title:'Pietjesbak', meta:'3-6 spelers · Opt gemak dobbelen!', chip:piet?'Verder spelen':'Nieuw', tone:piet?'active':'', art:'Pietjesbak'},
   H.RACES.length?{id:'play-race', title:'Japanese Horse Racing', meta:'3-10 spelers · Gokken op je paard!', chip:paard?'Verder spelen':'Nieuw', tone:paard?'active':'', art:'Paardenrace'}:{title:'Japanese Horse Racing', meta:'3-10 spelers · Gokken op je paard!', chip:'Binnenkort beschikbaar', art:'Paardenrace'},
   {title:'\'t Voil halfuurken', meta:'4-20 spelers · Genant vettig!', chip:'Binnenkort beschikbaar', art:'Voil halfuurken'},
 ];
+// Tone=Feature marks only the game you're busy with (the one that says "Verder spelen").
 function gameCard(g) {
-  return `<li><button class="z-game-card${g.feature?' z-game-card--feature':''}" ${g.id?`id="${g.id}"`:'disabled'}><span class="z-game-card__art">${gameArt[g.art]}</span><span class="z-game-card__body"><span class="z-game-card__title">${g.title}</span><span class="z-game-card__meta">${g.meta}</span>${g.chip?`<span class="z-chip${g.tone?` z-chip--${g.tone}`:''}">${g.chip}</span>`:''}</span>${chevron}</button></li>`;
+  return `<li><button class="z-game-card${g.chip==='Verder spelen'?' z-game-card--feature':''}" ${g.id?`id="${g.id}"`:'disabled'}><span class="z-game-card__art">${gameArt[g.art]}</span><span class="z-game-card__body"><span class="z-game-card__title">${g.title}</span><span class="z-game-card__meta">${g.meta}</span>${g.chip?`<span class="z-chip${g.tone?` z-chip--${g.tone}`:''}">${g.chip}</span>`:''}</span>${chevron}</button></li>`;
 }
 function rulesRow(r) {
   return `<li><a class="z-rules-row" href="#spelregels/${r.id}"><span class="z-rules-row__text"><span class="z-rules-row__title">${r.titel}</span><span class="z-rules-row__meta">${metaLine(r)}</span></span>${chevron}</a></li>`;
