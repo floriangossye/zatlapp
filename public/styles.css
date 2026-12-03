@@ -227,7 +227,7 @@ summary{cursor:pointer;font:var(--text-label);color:var(--color-text-accent);min
 .race-layout--wide{max-width:960px}
 .race-layout--wide>:not(.race-stage){width:100%;max-width:460px;margin-inline:auto}
 .race-stage .z-race-screen{border-radius:var(--radius-l)}
-@media(max-width:599px){.race-stage{margin-inline:calc(-1 * var(--spacing-16))}.race-stage .z-race-screen{border-radius:0}}
+@media(max-width:599px){.race-stage{margin-inline:calc(-1 * var(--spacing-16))}.race-stage .z-race-screen{border-radius:0;border-inline:0}}
 .race-stage__close{display:none}
 .stage-actions{display:flex;justify-content:center;margin-top:calc(-1 * var(--spacing-12))}
 /* Volledig scherm zonder de video te herladen: het videovak wordt een vaste laag over alles. */

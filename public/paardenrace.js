@@ -187,11 +187,16 @@ export function isValidPaardenrace(s, players, races = RACES) {
     && (s.phase === 'bet' || s.phase === 'look' || s.bets.every(b => b.horse !== null));
 }
 
+// The presentation of the horses plays faster; the race itself stays at normal speed.
+export const INTRO_SPEED = 1.5;
+
 // Embed address: youtube-nocookie, no controls, no related videos from other channels.
 // The race stops a few seconds after the finish; the presentation stops where it ends.
-export function embedUrl(race, part = 'race') {
+// The presentation listens to postMessage (enablejsapi) so the app can set its speed.
+export function embedUrl(race, part = 'race', origin = '') {
   const [start, end] = part === 'intro' ? race.intro : [race.start, race.finish + 4];
   const q = new URLSearchParams({autoplay: '1', controls: '0', disablekb: '1', fs: '0', iv_load_policy: '3', modestbranding: '1', playsinline: '1', rel: '0', start: String(start), end: String(end)});
+  if (part === 'intro') { q.set('enablejsapi', '1'); if (origin) q.set('origin', origin); }
   return `https://www.youtube-nocookie.com/embed/${race.video}?${q}`;
 }
 
