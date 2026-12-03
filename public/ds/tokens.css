@@ -81,6 +81,9 @@
   --border-edge: 3px;
   --size-touch: 44px;
   --size-control: 52px;
+  --size-icon-s: 16px;
+  --size-icon-m: 20px;
+  --size-icon-l: 24px;
   /* Text styles */
   --font-fraunces: 'Fraunces', Georgia, 'Times New Roman', serif;
   --font-figtree: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
