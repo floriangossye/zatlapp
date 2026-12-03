@@ -24,14 +24,14 @@ main{max-width:1100px;margin:0 auto;padding:var(--spacing-16) var(--spacing-16) 
 
 /* Hub */
 .hub h1{margin:var(--spacing-8) 0 var(--spacing-24)}
-.games{display:grid;gap:var(--spacing-12);padding:0;margin:0;list-style:none}
+.games{display:grid;gap:var(--spacing-16);padding:0;margin:0;list-style:none}
 /* Feeling lucky */
-.lucky-row{display:flex;align-items:center;gap:var(--spacing-12);width:100%;margin-bottom:var(--spacing-24);padding:var(--spacing-8) var(--spacing-12);border:var(--border-subtle) solid var(--color-border-ornament);border-radius:var(--radius-l);background:none;color:var(--color-text-primary);font:inherit;text-align:left;cursor:pointer;transition:background-color .15s;-webkit-tap-highlight-color:transparent}
+.lucky-row{display:flex;align-items:center;gap:var(--spacing-12);width:100%;margin-bottom:var(--spacing-24);padding:var(--spacing-12) var(--spacing-16);border:var(--border-subtle) solid var(--color-border-ornament);border-radius:var(--radius-l);background:none;color:var(--color-text-primary);font:inherit;text-align:left;cursor:pointer;transition:background-color .15s;-webkit-tap-highlight-color:transparent}
 .lucky-row:hover{background:var(--color-surface-card)}
 .lucky-row:active{background:var(--color-surface-sunken)}
 .lucky-row__icon{display:grid;place-items:center;flex-shrink:0;width:36px;height:36px;border-radius:var(--radius-full);background:var(--color-game-table);color:var(--color-text-primary)}
 .lucky-row__title{flex:1;min-width:0;font:var(--text-body-strong)}
-.lucky-row__go{font:var(--text-h3);color:var(--color-text-accent)}
+
 .lucky{display:grid;gap:var(--spacing-16)}
 .lucky__pick{display:grid;gap:var(--spacing-4);padding:var(--spacing-12);border-radius:var(--radius-m);background:var(--color-surface-sunken)}
 .lucky__pick:empty{display:none}
@@ -148,7 +148,9 @@ dialog{width:min(480px,calc(100% - var(--spacing-32)));max-height:90dvh;overflow
 dialog::backdrop{background:color-mix(in srgb,var(--color-surface-sunken) 75%,transparent);backdrop-filter:blur(4px)}
 dialog p{color:var(--color-text-secondary)}
 .dialog-head{display:flex;align-items:center;justify-content:space-between;gap:var(--spacing-12);margin-bottom:var(--spacing-16)}
-.dialog-head .z-button{margin-right:calc(-1 * var(--spacing-8))}
+.dialog-head .z-icon-button{margin-right:calc(-1 * var(--spacing-8))}
+/* The title takes focus when a dialog opens, so the close button doesn't show its focus ring on a tap. */
+.dialog-head h2:focus{outline:none}
 details{margin:var(--spacing-24) 0 0;color:var(--color-text-secondary)}
 summary{cursor:pointer;font:var(--text-label);color:var(--color-text-accent);min-height:var(--size-touch);display:flex;align-items:center}
 .rules-list>div{border-bottom:var(--border-subtle) solid var(--color-border-subtle);padding:var(--spacing-12) 0}
