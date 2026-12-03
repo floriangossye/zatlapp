@@ -53,7 +53,7 @@ function gameCard(g) {
 function rulesRow(r) {
   return `<li><a class="z-rules-row" href="#spelregels/${r.id}"><span class="z-rules-row__text"><span class="z-rules-row__title">${r.titel}</span><span class="z-rules-row__meta">${metaLine(r)}</span></span><span class="z-rules-row__go">Lezen <span aria-hidden="true">›</span></span></a></li>`;
 }
-function renderHub() {
+function renderHub() {updateAppBar();
   $('#app').innerHTML = `<section class="hub"><div class="hub-intro"><h1 class="z-display">Wat spelen we vanavond?</h1>${returning?returningCard():''}${luckyMarkup()}</div><div class="hub-lists"><section aria-labelledby="games-title"><h2 class="sr-only" id="games-title">Spellen</h2><ul class="games">${games().map(gameCard).join('')}</ul></section>
   <div class="z-divider rules-divider" aria-hidden="true"><svg viewBox="96 0 128 26"><use href="/ds/ornaments.svg#whip" width="320" height="26"/></svg></div>
   <section class="rules-section" aria-labelledby="rules-index-title"><div class="rules-section__head">${gameArt['Zatkaart']}<div><h2 class="z-h2" id="rules-index-title">Kaartspelen</h2><p class="z-caption">Spelregels voor drankspelletjes met een boek kaarten.</p></div></div><ul class="rules-index">${spelregels.map(rulesRow).join('')}</ul></section></div></section>`;
@@ -107,7 +107,7 @@ function updateAppBar() {
 $('#back-hub').innerHTML = icon('back'); $('#show-rules').innerHTML = icon('rules'); $('#new-game').innerHTML = icon('refresh');
 $('#back-hub').onclick = goHub;
 $('#new-game').onclick = openReset;
-function renderGame() {
+function renderGame() {updateAppBar();
   const last = game.last, current = game.players[game.turn];
   const controls = `<button class="z-button z-button--primary z-button--wide" id="roll-button">Smijten!</button>`;
   $('#app').innerHTML = `<section class="play-screen">
@@ -156,7 +156,7 @@ function render() {
   const changed = screen !== shownScreen;
   if (changed && shownScreen === 'hub') hubScrollY = window.scrollY;
   const draw = () => {
-    updateCrewNav();updateAppBar();if(screen!=='race')stopRaceTimer();screen==='game'?renderGame():screen==='piet'?renderPiet():screen==='race'?renderRace():screen==='rules'?renderRules():renderHub();
+    updateCrewNav();if(screen!=='race')stopRaceTimer();screen==='game'?renderGame():screen==='piet'?renderPiet():screen==='race'?renderRace():screen==='rules'?renderRules():renderHub();
     if (!changed) return;
     shownScreen = screen;
     window.scrollTo({top: screen === 'hub' ? hubScrollY : 0});
@@ -171,7 +171,7 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 let rulesId = null;
 const ruleStep = (s, i) => `<li class="z-rule-step"><span class="z-rule-step__number" aria-hidden="true">${i+1}</span><div class="z-rule-step__text">${s.titel?`<b class="z-rule-step__title">${s.titel}</b>`:''}<p class="z-rule-step__body">${s.tekst}</p></div></li>`;
 const cardRule = c => `<li class="z-card-rule"><span class="z-card-rule__card" aria-hidden="true">${c.kaart}</span><div class="z-card-rule__text"><b class="z-card-rule__name"><span class="sr-only">${c.kaart}: </span>${c.naam}</b><p class="z-card-rule__order">${c.opdracht}</p></div></li>`;
-function renderRules() {
+function renderRules() {updateAppBar();
   const r = findSpelregel(rulesId);
   if (!r) { screen = 'hub'; renderHub(); return; }
   $('#app').innerHTML = `${playTop(r.titel, {titleId: 'rules-page-title'})}
@@ -384,7 +384,7 @@ function pietLines() {
   if(!lines.length)lines.push(`<p class="z-caption">Smijt om te beginnen. Zeker van je stuk? Stoef!</p>`);
   return lines.join('');
 }
-function renderPiet() {
+function renderPiet() {updateAppBar();
   const s=piet, me=s.phase==='done'?s.winner:P.currentPlayer(s), barrage=s.phase==='barrage';
   const left=s.maxThrows-s.throws;
   const caption=s.phase==='done'?'Gewonnen!':barrage?'Barrage':s.throws===0?(s.pos===0?`Begint · ronde ${s.round}`:`Aan de beurt · max. ${s.maxThrows} ${s.maxThrows===1?'worp':'worpen'}`):`Worp ${s.throws} van ${s.maxThrows}`;
@@ -489,7 +489,7 @@ function setBigScreen(on) {
   else if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{});}
 }
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('#race-stage.is-big'))setBigScreen(false);});
-function renderRace() {
+function renderRace() {updateAppBar();
   const s=paard, race=H.currentRace(s), n=H.RACES.length, label=`Race ${s.pos+1} van ${n}`;
   let title, screenHtml, body='', controls, wide=false;
   if(s.phase==='look'){
