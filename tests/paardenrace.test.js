@@ -140,6 +140,14 @@ test('the presentation plays its own fragment', () => {
   assert.equal(url.searchParams.get('end'), '8');
 });
 
+test('only the presentation can be sped up, the race keeps normal speed', () => {
+  const intro = new URL(R.embedUrl(races[0], 'intro', 'https://zatlapp.be'));
+  assert.equal(intro.searchParams.get('enablejsapi'), '1');
+  assert.equal(intro.searchParams.get('origin'), 'https://zatlapp.be');
+  assert.equal(R.INTRO_SPEED, 1.5);
+  assert.equal(new URL(R.embedUrl(races[0])).searchParams.get('enablejsapi'), null);
+});
+
 test('the embed uses youtube-nocookie, starts at the gates and stops after the finish', () => {
   const url = new URL(R.embedUrl(races[0]));
   assert.equal(url.host, 'www.youtube-nocookie.com');
