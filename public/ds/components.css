@@ -41,8 +41,13 @@
 .z-button--wide { width: 100%; }
 .z-button__icon { font-size: 1.2em; line-height: 1; }
 
-/* ---------- Icon · Name=Back|Refresh|Rules|Players (24×24, 2px stroke, currentColor) ---------- */
-.z-icon { display: block; width: 24px; height: 24px; flex: none; }
+/* ---------- Icon · Name=Back|Refresh|Rules|Players|Players add|More|Chevron|Close (24 grid, 2px stroke, currentColor) ---------- */
+/* Sizes: l = 24 (buttons, app bar, close), m = 20 (chevron on rows and cards), s = 16 (next to small text). */
+.z-icon { display: block; width: var(--size-icon-l); height: var(--size-icon-l); flex: none; }
+.z-icon--m { width: var(--size-icon-m); height: var(--size-icon-m); }
+.z-icon--s { width: var(--size-icon-s); height: var(--size-icon-s); }
+/* Chevron: always bare (no circle, no "›" glyph), accent colour, vertically centred in its row. */
+.z-chevron { color: var(--color-text-accent); align-self: center; }
 
 /* ---------- Icon button · State=Default|Hover|Pressed|Focus|Disabled ---------- */
 /* Icon only, 44×44 tap area. Always give it an aria-label. */
@@ -144,7 +149,7 @@
 .z-bak__felt { position: relative; height: 100%; background: var(--color-game-felt); box-shadow: inset 0 0 0 3px var(--color-game-felt-shadow), inset 0 6px 18px var(--color-game-felt-shadow); clip-path: polygon(11% 0, 89% 0, 100% 50%, 89% 100%, 11% 100%, 0 50%); }
 
 /* ---------- Score row · State=Default|Current|Disabled × Tone=Neutral|Role (Role = stoeft) ---------- */
-.z-score-row { display: flex; align-items: center; gap: var(--spacing-12); padding: var(--spacing-8) var(--spacing-12); border-radius: var(--radius-m); border: var(--border-subtle) solid transparent; }
+.z-score-row { display: flex; align-items: center; gap: var(--spacing-12); padding: var(--spacing-8) var(--spacing-16); border-radius: var(--radius-m); border: var(--border-subtle) solid transparent; }
 .z-score-row--current { background: var(--color-surface-card); border-color: var(--color-border-ornament); }
 .z-score-row--role { background: var(--color-role-bg); border-color: var(--color-role-bg); }
 .z-score-row--current.z-score-row--role { border-color: var(--color-border-ornament); }
@@ -176,14 +181,14 @@
 select.z-field__input { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--color-text-accent) 50%), linear-gradient(-45deg, transparent 50%, var(--color-text-accent) 50%); background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: var(--spacing-48); }
 
 /* ---------- Result line · Type=Default|Role ---------- */
-.z-result { display: flex; align-items: center; gap: var(--spacing-12); padding: var(--spacing-8) var(--spacing-12); border-radius: var(--radius-m); background: var(--color-surface-card); border: var(--border-subtle) solid var(--color-border-subtle); text-align: left; }
+.z-result { display: flex; align-items: center; gap: var(--spacing-12); padding: var(--spacing-8) var(--spacing-16); border-radius: var(--radius-m); background: var(--color-surface-card); border: var(--border-subtle) solid var(--color-border-subtle); text-align: left; }
 .z-result__badge { display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: var(--radius-full); border: var(--border-subtle) solid var(--color-border-ornament); color: var(--color-text-accent); font: var(--text-label); }
 .z-result__text { margin: 0; font: var(--text-body); overflow-wrap: anywhere; }
 .z-result--role { background: var(--color-role-bg); border-color: transparent; color: var(--color-role-fg); }
 .z-result--role .z-result__badge { border-color: var(--color-role-fg); color: var(--color-role-fg); }
 
 /* ---------- Player row · State=Default|Current|Disabled × Tone=Neutral|Role (Role = 3-man) ---------- */
-.z-player-row { display: flex; align-items: center; gap: var(--spacing-12); padding: var(--spacing-8) var(--spacing-12); border-radius: var(--radius-m); border: var(--border-subtle) solid transparent; }
+.z-player-row { display: flex; align-items: center; gap: var(--spacing-12); padding: var(--spacing-8) var(--spacing-16); border-radius: var(--radius-m); border: var(--border-subtle) solid transparent; }
 .z-player-row--current { background: var(--color-surface-card); border-color: var(--color-border-ornament); }
 .z-player-row__text { display: grid; gap: var(--spacing-2); min-width: 0; flex: 1; }
 .z-player-row__name { font: var(--text-body-strong); overflow-wrap: anywhere; }
@@ -198,8 +203,8 @@ select.z-field__input { appearance: none; background-image: linear-gradient(45de
 .z-divider svg { flex: none; width: 128px; height: 26px; margin: 0 -2px; }
 .z-arch { border: var(--border-subtle) solid var(--color-border-ornament); background: var(--color-game-table); border-radius: 50% 50% var(--radius-l) var(--radius-l) / 40% 40% var(--radius-l) var(--radius-l); }
 
-/* ---------- Pattern: Game card (reference composition, not a DS atom) ---------- */
-.z-game-card { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: var(--spacing-12); width: 100%; padding: var(--spacing-12); border-radius: var(--radius-l); background: var(--color-surface-card); border: var(--border-subtle) solid var(--color-border-subtle); color: inherit; text-align: left; font: inherit; cursor: pointer; }
+/* ---------- Pattern: Game card · Tone=Default|Feature (Figma: _Patterns/Game card, local, not published). Feature = the game you're busy with. ---------- */
+.z-game-card { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: var(--spacing-12); width: 100%; padding: var(--spacing-16); border-radius: var(--radius-l); background: var(--color-surface-card); border: var(--border-subtle) solid var(--color-border-subtle); color: inherit; text-align: left; font: inherit; cursor: pointer; }
 .z-game-card--feature { background: var(--color-surface-feature); border: var(--border-standard) solid var(--color-border-ornament); }
 .z-game-card:disabled { cursor: default; }
 .z-game-card:not(:disabled):hover { border-color: var(--color-focus-ring); }
@@ -209,7 +214,6 @@ select.z-field__input { appearance: none; background-image: linear-gradient(45de
 .z-game-card__title { font: var(--text-card); margin: 0; }
 .z-game-card__meta { font: var(--text-caption); color: var(--color-text-secondary); margin: 0; }
 .z-game-card--feature .z-game-card__meta { color: var(--color-text-on-feature); }
-.z-game-card__go { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-full); border: var(--border-subtle) solid var(--color-border-ornament); color: var(--color-text-accent); }
 
 /* ---------- Game art · Game=3-man|Pietjesbak|Zatkaart|Voil halfuurken (48px, sits in the game card arch) ---------- */
 .z-game-art { width: 48px; height: 48px; overflow: visible; }
@@ -247,8 +251,7 @@ li:last-child > .z-rules-row { border-bottom: 0; }
 .z-rules-row__text { display: grid; gap: var(--spacing-2); min-width: 0; flex: 1; }
 .z-rules-row__title { font: var(--text-card); color: var(--color-text-primary); }
 .z-rules-row__meta { font: var(--text-caption); color: var(--color-text-secondary); }
-.z-rules-row__go { display: inline-flex; gap: var(--spacing-4); flex-shrink: 0; font: var(--text-label); color: var(--color-text-accent); }
-.z-rules-row:hover .z-rules-row__go { text-decoration: underline; text-underline-offset: 4px; }
+.z-rules-row:hover .z-rules-row__title { text-decoration: underline; text-underline-offset: 4px; }
 
 @media (prefers-reduced-motion: reduce) { .z-button { transition: none; } .z-button:not(:disabled):active { transform: none; } }
 .z-game-art .a-nail { fill: var(--color-surface-page); }
@@ -268,7 +271,7 @@ li:last-child > .z-rules-row { border-bottom: 0; }
 .z-stepper__value { min-width: 24px; text-align: center; font: var(--text-body-strong); font-variant-numeric: tabular-nums; }
 
 /* ---------- Bet row (Paardenrace): naam + Stepper paard + Stepper slokken ---------- */
-.z-bet-row { display: flex; align-items: center; gap: var(--spacing-12); padding: var(--spacing-8) var(--spacing-12); border-radius: var(--radius-m); background: var(--color-surface-card); border: var(--border-subtle) solid var(--color-border-subtle); }
+.z-bet-row { display: flex; align-items: center; gap: var(--spacing-12); padding: var(--spacing-8) var(--spacing-16); border-radius: var(--radius-m); background: var(--color-surface-card); border: var(--border-subtle) solid var(--color-border-subtle); }
 .z-bet-row__text { display: grid; gap: var(--spacing-2); min-width: 0; flex: 1; }
 .z-bet-row__name { font: var(--text-body-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .z-bet-row__note { font: var(--text-caption); color: var(--color-text-secondary); }

@@ -1,6 +1,6 @@
 import {animateDice} from './dice.js';
 import {gameArt} from './ds/game-art.js';
-import {icon, playersButton} from './ds/icons.js';
+import {icon, chevron, playersButton} from './ds/icons.js';
 import {freshGame, resolveRoll, randomDie, threeManRoleEvent, withPlayers, renamePlayers, MIN_PLAYERS, MAX_PLAYERS} from './game.js';
 import * as P from './pietjesbak.js';
 import * as H from './paardenrace.js';
@@ -42,16 +42,17 @@ const initials = name => escape(/^Speler (\d+)$/.exec(name)?.[1] || name.trim().
 function avatar(name, ...states) {return `<span class="z-avatar${states.filter(Boolean).map(st=>` z-avatar--${st}`).join('')}" aria-hidden="true">${initials(name)}</span>`;}
 const pips = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const games = () => [
-  {id:'play-three', title:'3-man', meta:'3-10 spelers · Dorstig zijn!', chip:game?'Verder spelen':'', tone:'active', art:'3-man', feature:true},
+  {id:'play-three', title:'3-man', meta:'3-10 spelers · Dorstig zijn!', chip:game?'Verder spelen':'', tone:'active', art:'3-man'},
   {id:'play-piet', title:'Pietjesbak', meta:'3-6 spelers · Opt gemak dobbelen!', chip:piet?'Verder spelen':'Nieuw', tone:piet?'active':'', art:'Pietjesbak'},
   H.RACES.length?{id:'play-race', title:'Japanese Horse Racing', meta:'3-10 spelers · Gokken op je paard!', chip:paard?'Verder spelen':'Nieuw', tone:paard?'active':'', art:'Paardenrace'}:{title:'Japanese Horse Racing', meta:'3-10 spelers · Gokken op je paard!', chip:'Binnenkort beschikbaar', art:'Paardenrace'},
   {title:'\'t Voil halfuurken', meta:'4-20 spelers · Genant vettig!', chip:'Binnenkort beschikbaar', art:'Voil halfuurken'},
 ];
+// Tone=Feature marks only the game you're busy with (the one that says "Verder spelen").
 function gameCard(g) {
-  return `<li><button class="z-game-card${g.feature?' z-game-card--feature':''}" ${g.id?`id="${g.id}"`:'disabled'}><span class="z-game-card__art">${gameArt[g.art]}</span><span class="z-game-card__body"><span class="z-game-card__title">${g.title}</span><span class="z-game-card__meta">${g.meta}</span>${g.chip?`<span class="z-chip${g.tone?` z-chip--${g.tone}`:''}">${g.chip}</span>`:''}</span><span class="z-game-card__go" aria-hidden="true">›</span></button></li>`;
+  return `<li><button class="z-game-card${g.chip==='Verder spelen'?' z-game-card--feature':''}" ${g.id?`id="${g.id}"`:'disabled'}><span class="z-game-card__art">${gameArt[g.art]}</span><span class="z-game-card__body"><span class="z-game-card__title">${g.title}</span><span class="z-game-card__meta">${g.meta}</span>${g.chip?`<span class="z-chip${g.tone?` z-chip--${g.tone}`:''}">${g.chip}</span>`:''}</span>${chevron}</button></li>`;
 }
 function rulesRow(r) {
-  return `<li><a class="z-rules-row" href="#spelregels/${r.id}"><span class="z-rules-row__text"><span class="z-rules-row__title">${r.titel}</span><span class="z-rules-row__meta">${metaLine(r)}</span></span><span class="z-rules-row__go">Lezen <span aria-hidden="true">›</span></span></a></li>`;
+  return `<li><a class="z-rules-row" href="#spelregels/${r.id}"><span class="z-rules-row__text"><span class="z-rules-row__title">${r.titel}</span><span class="z-rules-row__meta">${metaLine(r)}</span></span>${chevron}</a></li>`;
 }
 function renderHub() {updateAppBar();
   $('#app').innerHTML = `<section class="hub"><div class="hub-intro"><h1 class="z-display">Wat spelen we vanavond?</h1>${returning?returningCard():''}${luckyMarkup()}</div><div class="hub-lists"><section aria-labelledby="games-title"><h2 class="sr-only" id="games-title">Spellen</h2><ul class="games">${games().map(gameCard).join('')}</ul></section>
@@ -104,6 +105,7 @@ function updateAppBar() {
   $('#new-game').hidden = !inGame;
   ['#back-hub','#show-rules','#new-game','#crew-nav'].forEach(s => { $(s).disabled = false; });
 }
+document.querySelectorAll('[data-close]').forEach(b => { b.innerHTML = icon('close'); });
 $('#back-hub').innerHTML = icon('back'); $('#show-rules').innerHTML = icon('rules'); $('#new-game').innerHTML = icon('refresh');
 $('#back-hub').onclick = goHub;
 $('#new-game').onclick = openReset;
