@@ -53,7 +53,7 @@ function gameCard(g) {
 function rulesRow(r) {
   return `<li><a class="z-rules-row" href="#spelregels/${r.id}"><span class="z-rules-row__text"><span class="z-rules-row__title">${r.titel}</span><span class="z-rules-row__meta">${metaLine(r)}</span></span><span class="z-rules-row__go">Lezen <span aria-hidden="true">›</span></span></a></li>`;
 }
-function renderHub() {
+function renderHub() {updateAppBar();
   $('#app').innerHTML = `<section class="hub"><div class="hub-intro"><h1 class="z-display">Wat spelen we vanavond?</h1>${returning?returningCard():''}${luckyMarkup()}</div><div class="hub-lists"><section aria-labelledby="games-title"><h2 class="sr-only" id="games-title">Spellen</h2><ul class="games">${games().map(gameCard).join('')}</ul></section>
   <div class="z-divider rules-divider" aria-hidden="true"><svg viewBox="96 0 128 26"><use href="/ds/ornaments.svg#whip" width="320" height="26"/></svg></div>
   <section class="rules-section" aria-labelledby="rules-index-title"><div class="rules-section__head">${gameArt['Zatkaart']}<div><h2 class="z-h2" id="rules-index-title">Kaartspelen</h2><p class="z-caption">Spelregels voor drankspelletjes met een boek kaarten.</p></div></div><ul class="rules-index">${spelregels.map(rulesRow).join('')}</ul></section></div></section>`;
@@ -75,7 +75,7 @@ function returningCard() {
 }
 function wipeAll(){players=[];game=null;piet=null;paard=null;stopRaceTimer();undoStack=[];pietHistory=[];save();if(screen!=='hub'){clearHash();screen='hub';}render();}
 function startChosen() {crewTarget==='piet'?startPiet():crewTarget==='race'?startRace():startGame();}
-function startGame() {if(!game)game=freshGame(players);screen='game';pushHash('#3-man');render();save();window.scrollTo({top:0,behavior:'smooth'});}
+function startGame() {if(!game)game=freshGame(players);screen='game';pushHash('#3-man');render();save();}
 function die(value, index, extra='') {
   const faces = [1,2,3,4,5,6].map(face => `<div class="die-face die-face--${face}" aria-hidden="true">${Array.from({length:9},(_,i)=>`<i class="${pips[face].includes(i)?'pip':''}"></i>`).join('')}</div>`).join('');
   return `<div class="die-wrap${extra}"><span class="die-ground" aria-hidden="true"></span><span class="die-impact" aria-hidden="true"></span><div class="die die--${index} face-up-${value}" data-value="${value}" role="img" aria-label="${value} ogen"><div class="die-cube">${faces}</div></div></div>`;
@@ -90,15 +90,24 @@ function seat(p,i) {
   const note = three ? (game.multiplier===2?'Dubbel 3-man':'3-man') : current ? 'Aan de beurt' : '';
   return `<li class="z-player-row${current?' z-player-row--current':''}${three?' z-player-row--role':''}"${current?' aria-current="true"':''}>${avatar(p, current&&'current', three&&'role')}<span class="z-player-row__text"><span class="z-player-row__name">${escape(p)}</span><span class="z-player-row__note">${note}</span></span></li>`;
 }
-// Game screens and card-game rules get the same top bar (rules pages without Spelregels and Opnieuw spelen): a row with back and the icon buttons, and below it the Zatlapp mark
-// with the game's name in H2 (large title), so long names like "Japanese Horse Racing" stay on one line.
-// Icons are decorative; every button carries its name in aria-label.
-function playTop(title, {game = true, titleId = ''} = {}) {
-  const gameActions = game ? `<button class="z-icon-button" id="show-rules" aria-label="Spelregels">${icon('rules')}</button><button class="z-icon-button" id="new-game" aria-label="Opnieuw spelen">${icon('refresh')}</button>` : '';
-  return `<header class="play-top"><div class="play-top__bar"><button class="z-icon-button" id="back-hub" aria-label="Terug naar de spellen">${icon('back')}</button><div class="play-top__actions">${gameActions}<button class="z-icon-button" id="edit-crew" aria-label="${playersButton(players.length).label}">${playersButton(players.length).html}</button></div></div><div class="play-top__title"><img class="play-top__mark" src="/favicon.svg" alt="" width="24" height="24"><h1 class="z-h2"${titleId?` id="${titleId}" tabindex="-1"`:''}>${title}</h1></div></header>
-  <div class="z-divider play-divider" aria-hidden="true"><svg viewBox="96 0 128 26"><use href="/ds/ornaments.svg#whip" width="320" height="26"/></svg></div>`;
+// One app bar for every screen (index.html), like a Material top app bar / iOS navigation bar: it never re-renders,
+// so it cannot jump. The hub shows the brand; other screens show back, plus Spelregels and Opnieuw spelen in a game.
+// Below the ornament each screen starts with its own large title: the Zatlapp mark and the name (H2, one line for long names).
+function playTop(title, {titleId = ''} = {}) {
+  return `<header class="page-title"><img class="page-title__mark" src="/favicon.svg" alt="" width="24" height="24"><h1 class="z-h2"${titleId?` id="${titleId}" tabindex="-1"`:''}>${title}</h1></header>`;
 }
-function renderGame() {
+function updateAppBar() {
+  const inGame = ['game','piet','race'].includes(screen);
+  $('.brand').hidden = screen !== 'hub';
+  $('#back-hub').hidden = screen === 'hub';
+  $('#show-rules').hidden = !inGame;
+  $('#new-game').hidden = !inGame;
+  ['#back-hub','#show-rules','#new-game','#crew-nav'].forEach(s => { $(s).disabled = false; });
+}
+$('#back-hub').innerHTML = icon('back'); $('#show-rules').innerHTML = icon('rules'); $('#new-game').innerHTML = icon('refresh');
+$('#back-hub').onclick = goHub;
+$('#new-game').onclick = openReset;
+function renderGame() {updateAppBar();
   const last = game.last, current = game.players[game.turn];
   const controls = `<button class="z-button z-button--primary z-button--wide" id="roll-button">Smijten!</button>`;
   $('#app').innerHTML = `<section class="play-screen">
@@ -113,10 +122,7 @@ function renderGame() {
     </div>
     <aside class="seats-col" aria-label="Spelers"><ol class="seats">${game.players.map(seat).join('')}</ol></aside>
   </div></section>`;
-  $('#back-hub').onclick=goHub;
   $('#show-rules').onclick=()=>$('#rules-dialog').showModal();
-  $('#edit-crew').onclick=()=>openCrew();
-  $('#new-game').onclick=openReset;
   $('#undo-button').onclick=()=>{if(!rolling&&undoStack.length){game=undoStack.pop();save();renderGame();}};
   $('#roll-button').onclick=()=>doRoll(randomDie(),randomDie());
 }
@@ -127,7 +133,7 @@ async function doRoll(a,b) {
   stage.classList.add('rolling');
   stage.setAttribute('aria-busy','true');
   $('.roll-col').classList.add('is-rolling');
-  document.querySelectorAll('.roll-controls button,#back-hub,#new-game,#edit-crew').forEach(el=>el.disabled=true);
+  document.querySelectorAll('.roll-controls button,#back-hub,#new-game,#crew-nav').forEach(el=>el.disabled=true);
   try {
     await animateDice(stage,[a,b],{reducedMotion:window.matchMedia('(prefers-reduced-motion: reduce)').matches});
   } catch {
@@ -142,16 +148,33 @@ async function doRoll(a,b) {
 }
 // After a roll, make sure the orders and the roll button are on screen (short phone viewports).
 function keepOrdersInView(){const el=$('.roll-controls');if(!el)return;const r=el.getBoundingClientRect();if(r.bottom>window.innerHeight)el.scrollIntoView({block:'end',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
-function render() {updateCrewNav();document.body.classList.toggle('is-playing',['game','piet','race','rules'].includes(screen));if(screen!=='race')stopRaceTimer();screen==='game'?renderGame():screen==='piet'?renderPiet():screen==='race'?renderRace():screen==='rules'?renderRules():renderHub();}
+// Switching screens: the app bar and the ornament stay put and the content cross-fades (View Transitions, where the
+// browser has them and motion is not reduced). The hub comes back where you left it; other screens start at the top.
+let shownScreen = null, hubScrollY = 0;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function render() {
+  const changed = screen !== shownScreen;
+  if (changed && shownScreen === 'hub') hubScrollY = window.scrollY;
+  const draw = () => {
+    updateCrewNav();if(screen!=='race')stopRaceTimer();screen==='game'?renderGame():screen==='piet'?renderPiet():screen==='race'?renderRace():screen==='rules'?renderRules():renderHub();
+    if (!changed) return;
+    shownScreen = screen;
+    window.scrollTo({top: screen === 'hub' ? hubScrollY : 0});
+    if (screen === 'rules') $('#rules-page-title')?.focus({preventScroll: true});
+  };
+  if (changed && shownScreen !== null && document.startViewTransition && !calm.matches) document.startViewTransition(draw);
+  else draw();
+}
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 // ---------- Spelregels (alleen lezen) ----------
 let rulesId = null;
 const ruleStep = (s, i) => `<li class="z-rule-step"><span class="z-rule-step__number" aria-hidden="true">${i+1}</span><div class="z-rule-step__text">${s.titel?`<b class="z-rule-step__title">${s.titel}</b>`:''}<p class="z-rule-step__body">${s.tekst}</p></div></li>`;
 const cardRule = c => `<li class="z-card-rule"><span class="z-card-rule__card" aria-hidden="true">${c.kaart}</span><div class="z-card-rule__text"><b class="z-card-rule__name"><span class="sr-only">${c.kaart}: </span>${c.naam}</b><p class="z-card-rule__order">${c.opdracht}</p></div></li>`;
-function renderRules() {
+function renderRules() {updateAppBar();
   const r = findSpelregel(rulesId);
   if (!r) { screen = 'hub'; renderHub(); return; }
-  $('#app').innerHTML = `${playTop(r.titel, {game: false, titleId: 'rules-page-title'})}
+  $('#app').innerHTML = `${playTop(r.titel, {titleId: 'rules-page-title'})}
   <article class="rules-page" aria-labelledby="rules-page-title">
   <header class="rules-hero"><p class="z-label rules-eyebrow">Kaartspelen</p><p class="rules-intro">${r.intro}</p>
   <ul class="rules-meta" aria-label="Kort"><li class="z-chip">${r.spelers}</li><li class="z-chip">${r.duur}</li><li class="z-chip">${r.zwaarte}</li></ul></header>
@@ -159,8 +182,6 @@ function renderRules() {
   ${r.delen.map((d, i) => `<section class="rules-part" aria-labelledby="part-${i}"><div class="rules-part__head"><h2 class="z-h3" id="part-${i}">${d.titel}</h2>${d.intro?`<p>${d.intro}</p>`:''}</div><ol class="rules-steps">${d.stappen.map(ruleStep).join('')}</ol></section>`).join('')}
   ${r.kaarten?`<section class="rules-part" aria-labelledby="cards-title"><div class="rules-part__head"><h2 class="z-h3" id="cards-title">${r.kaarten.titel}</h2></div><ul class="rules-cards">${r.kaarten.rijen.map(cardRule).join('')}</ul></section>`:''}
   </article>`;
-  $('#back-hub').onclick = goHub;
-  $('#edit-crew').onclick = () => openCrew();
 }
 // ---------- Navigation ----------
 // Every screen but the hub has its own address: #3-man, #pietjesbak, #paardenrace, #spelregels/<id>.
@@ -185,7 +206,7 @@ function routeFromHash(initial = false) {
     return;
   }
   const fromHub = screen === 'hub';
-  if (rules && findSpelregel(rules[1])) { rulesId = rules[1]; screen = 'rules'; render(); window.scrollTo({top:0}); $('#rules-page-title')?.focus?.(); }
+  if (rules && findSpelregel(rules[1])) { rulesId = rules[1]; screen = 'rules'; render(); }
   else if (hash === '#3-man' && players.length >= MIN_PLAYERS) { if (screen !== 'game') startGame(); }
   else if (hash === '#pietjesbak' && players.length >= MIN_PLAYERS) { if (screen !== 'piet') startPiet(); }
   else if (hash === '#paardenrace' && players.length >= MIN_PLAYERS && H.RACES.length) { if (screen !== 'race') startRace(); }
@@ -311,7 +332,7 @@ const PIET_TOO_MANY = 6;
 function startPiet() {
   if(players.length>PIET_TOO_MANY)toast(`Pietjesbak is op zijn best met 3 tot ${PIET_TOO_MANY}, maar allez, iedereen doet mee.`);
   if(!piet)piet=P.freshPietjesbak(players);
-  screen='piet';pushHash('#pietjesbak');render();save();window.scrollTo({top:0,behavior:'smooth'});
+  screen='piet';pushHash('#pietjesbak');render();save();
 }
 function tally(count, start) {
   const groups=Math.max(Math.ceil(start/3),Math.ceil(count/3));
@@ -363,7 +384,7 @@ function pietLines() {
   if(!lines.length)lines.push(`<p class="z-caption">Smijt om te beginnen. Zeker van je stuk? Stoef!</p>`);
   return lines.join('');
 }
-function renderPiet() {
+function renderPiet() {updateAppBar();
   const s=piet, me=s.phase==='done'?s.winner:P.currentPlayer(s), barrage=s.phase==='barrage';
   const left=s.maxThrows-s.throws;
   const caption=s.phase==='done'?'Gewonnen!':barrage?'Barrage':s.throws===0?(s.pos===0?`Begint · ronde ${s.round}`:`Aan de beurt · max. ${s.maxThrows} ${s.maxThrows===1?'worp':'worpen'}`):`Worp ${s.throws} van ${s.maxThrows}`;
@@ -395,10 +416,7 @@ function renderPiet() {
     </div>
     <aside class="seats-col" aria-label="Streepjes"><ol class="score-board">${s.players.map(scoreRow).join('')}</ol></aside>
   </div></section>`;
-  $('#back-hub').onclick=goHub;
   $('#show-rules').onclick=()=>$('#piet-rules-dialog').showModal();
-  $('#edit-crew').onclick=()=>openCrew();
-  $('#new-game').onclick=openReset;
   $('#undo-button').onclick=()=>{if(!rolling&&pietHistory.length){piet=pietHistory.pop();save();renderPiet();}};
   $('#piet-again')?.addEventListener('click',restart);
   $('#piet-hub')?.addEventListener('click',goHub);
@@ -419,7 +437,7 @@ async function pietRoll(values) {
   rolling=true;
   const stage=$('#dice-stage');
   stage.classList.add('rolling');stage.setAttribute('aria-busy','true');$('.roll-col').classList.add('is-rolling');
-  document.querySelectorAll('.roll-controls button,#back-hub,#new-game,#edit-crew').forEach(el=>el.disabled=true);
+  document.querySelectorAll('.roll-controls button,#back-hub,#new-game,#crew-nav').forEach(el=>el.disabled=true);
   const moving=barrage?values:values.filter((_,i)=>!(piet.throws>0&&piet.held[i]));
   try {await animateDice(stage,moving,{reducedMotion:window.matchMedia('(prefers-reduced-motion: reduce)').matches,selector:'.die-wrap:not(.is-held) .die'});}
   catch {/* Never lose a roll over an animation. */}
@@ -435,7 +453,7 @@ function stopRaceTimer(){clearTimeout(raceTimer);raceTimer=null;raceOver=false;}
 function startRace() {
   if(!H.RACES.length)return;
   if(!paard)paard=H.freshPaardenrace(players);
-  screen='race';pushHash('#paardenrace');render();save();window.scrollTo({top:0,behavior:'smooth'});
+  screen='race';pushHash('#paardenrace');render();save();
 }
 function raceStep(fn) {
   try {paard=fn(paard);save();renderRace();}
@@ -471,7 +489,7 @@ function setBigScreen(on) {
   else if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{});}
 }
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('#race-stage.is-big'))setBigScreen(false);});
-function renderRace() {
+function renderRace() {updateAppBar();
   const s=paard, race=H.currentRace(s), n=H.RACES.length, label=`Race ${s.pos+1} van ${n}`;
   let title, screenHtml, body='', controls, wide=false;
   if(s.phase==='look'){
@@ -510,10 +528,7 @@ function renderRace() {
     <div class="roll-controls">${controls}</div>
   </div></section>`;
   document.body.classList.remove('has-big-stage');
-  $('#back-hub').onclick=goHub;
   $('#show-rules').onclick=()=>$('#race-rules-dialog').showModal();
-  $('#edit-crew').onclick=()=>openCrew();
-  $('#new-game').onclick=openReset;
   $('#stage-big')?.addEventListener('click',()=>setBigScreen(true));
   $('#stage-small')?.addEventListener('click',()=>setBigScreen(false));
   document.querySelectorAll('[data-step]').forEach(btn=>btn.onclick=()=>{
