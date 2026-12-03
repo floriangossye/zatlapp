@@ -11,7 +11,7 @@ const $ = s => document.querySelector(s);
 const KEY = 'zatlapp.v1';
 let players = [], game = null, undoStack = [], screen = 'hub', rolling = false;
 let piet = null, pietHistory = [], crewTarget = 'three';
-let paard = null, raceOver = false, raceTimer = null; // Paardenrace; raceOver: the expected finish has passed
+let paard = null, raceOver = false, raceTimer = null, introOn = false; // Paardenrace; raceOver: the expected finish has passed; introOn: the presentation was started with the start button
 const RETURNING_AFTER = 12*60*60*1000; // after 12 hours away, ask whether the same players are back
 let returning = null; // {when, players} while the hub asks 'Zelfde spelers als vorige keer?'
 try {
@@ -216,7 +216,7 @@ function routeFromHash(initial = false) {
 window.addEventListener('hashchange', () => routeFromHash());
 let onConfirm=null;
 function confirmStep({title,text,confirm,run}){$('#confirm-title').textContent=title;$('#confirm-text').textContent=text;$('#confirm-action').textContent=confirm;onConfirm=run;$('#confirm-dialog').showModal();}
-function restart(){const before=snapshot();if(screen==='race'){stopRaceTimer();paard=H.freshPaardenrace(players);}else if(screen==='piet'){piet=P.freshPietjesbak(players);pietHistory=[];}else{game=freshGame(players);undoStack=[];}save();render();offerRestore('Opnieuw begonnen.',before);}
+function restart(){const before=snapshot();if(screen==='race'){stopRaceTimer();introOn=false;paard=H.freshPaardenrace(players);}else if(screen==='piet'){piet=P.freshPietjesbak(players);pietHistory=[];}else{game=freshGame(players);undoStack=[];}save();render();offerRestore('Opnieuw begonnen.',before);}
 function openReset(){if(rolling)return;confirmStep({title:'Opnieuw spelen?',text:screen==='race'?'De races komen in een nieuwe volgorde en de inzetten zijn weg. De spelers blijven.':screen==='piet'?'Alle streepjes staan terug op 9. De spelers blijven.':'Worpen en 3-man worden gewist. De spelers blijven.',confirm:'Opnieuw spelen',run:restart});}
 // 'Wie doet er mee?': one list of seats. The count sets the number of fields, a name is optional
 // (empty stays 'Speler 3'). Nothing changes until the button; ✕, Escape or a tap next to it cancels.
@@ -453,10 +453,11 @@ function stopRaceTimer(){clearTimeout(raceTimer);raceTimer=null;raceOver=false;}
 function startRace() {
   if(!H.RACES.length)return;
   if(!paard)paard=H.freshPaardenrace(players);
+  introOn=false;
   screen='race';pushHash('#paardenrace');render();save();
 }
-function raceStep(fn) {
-  try {paard=fn(paard);save();renderRace();}
+function raceStep(fn,intro=false) {
+  try {paard=fn(paard);introOn=intro;save();renderRace();}
   catch(err){toast(err.message);}
 }
 const sipsWord=n=>`${n} ${n===1?'slok':'slokken'}`;
@@ -480,13 +481,26 @@ function raceRow(name,i) {
 }
 // Video stage: the embed plus a bar over YouTube's title. "Volledig scherm" fills the screen without reloading the video.
 function videoStage(race,part,caption) {
-  return `<div class="race-stage" id="race-stage"><div class="z-race-screen z-race-screen--playing"><iframe class="z-race-screen__video" src="${H.embedUrl(race,part)}" title="Japanese Horse Racing, ${escape(caption)}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="z-race-screen__mask">${escape(caption)}</div></div><button class="z-button z-button--secondary z-button--small race-stage__close" id="stage-small">Klein scherm</button></div><div class="stage-actions"><button class="z-button z-button--text" id="stage-big">Volledig scherm</button></div>`;
+  return `<div class="race-stage" id="race-stage"><div class="z-race-screen z-race-screen--playing"><iframe class="z-race-screen__video" src="${H.embedUrl(race,part,location.origin)}" title="Japanese Horse Racing, ${escape(caption)}" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="z-race-screen__mask">${escape(caption)}</div></div><button class="z-button z-button--secondary z-button--small race-stage__close" id="stage-small">Klein scherm</button></div><div class="stage-actions"><button class="z-button z-button--text" id="stage-big">Volledig scherm</button></div>`;
 }
 function setBigScreen(on) {
   const st=$('#race-stage');if(!st)return;
   st.classList.toggle('is-big',on);document.body.classList.toggle('has-big-stage',on);
   if(on){document.documentElement.requestFullscreen?.().then(()=>window.screen.orientation?.lock?.("landscape")).catch(()=>{});}
   else if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{});}
+}
+// The presentation plays at 1,5×. The youtube-nocookie embed itself takes postMessage commands
+// (enablejsapi=1): no YouTube script, no requests from our side. We repeat the command until the
+// player reports it is playing at that speed; if that never happens, it plays at normal speed.
+function speedUp(frame,rate) {
+  const origin='https://www.youtube-nocookie.com';let tries=0,ok=false;
+  const send=msg=>frame.contentWindow?.postMessage(JSON.stringify({...msg,id:'zatlapp'}),origin);
+  const listen=e=>{if(e.origin!==origin||e.source!==frame.contentWindow)return;let d;try{d=JSON.parse(e.data);}catch{return;}
+    if(d?.info?.playbackRate!==undefined)frame.dataset.rate=d.info.playbackRate;if(d?.info?.playerState!==undefined)frame.dataset.state=d.info.playerState;
+    ok=Number(frame.dataset.rate)===rate&&frame.dataset.state==='1';};
+  const tick=()=>{if(ok||!frame.isConnected||++tries>120){clearInterval(timer);window.removeEventListener('message',listen);return;}
+    send({event:'listening'});send({event:'command',func:'setPlaybackRate',args:[rate]});};
+  window.addEventListener('message',listen);frame.addEventListener('load',tick);const timer=setInterval(tick,500);
 }
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('#race-stage.is-big'))setBigScreen(false);});
 function renderRace() {updateAppBar();
@@ -495,8 +509,10 @@ function renderRace() {updateAppBar();
   if(s.phase==='look'){
     wide=true;
     title='Bekijk de paarden';
-    screenHtml=videoStage(race,'intro',`Voorstelling · ${race.horses} paarden`);
-    controls=`<p class="z-caption race-hint">Onthoud de nummers: daarop zet je in.</p><button class="z-button z-button--primary z-button--wide" id="race-bets">Naar de inzetten</button><div class="under-roll"><button class="z-button z-button--text" id="race-skip">Andere race</button></div>`;
+    // Nothing plays before the start button: the video loads only after the tap.
+    screenHtml=introOn?videoStage(race,'intro',`Voorstelling · ${race.horses} paarden`)
+      :`<div class="race-stage"><button class="z-race-screen z-race-screen--start" id="race-play"><span class="z-race-screen__play" aria-hidden="true"></span><span class="z-race-screen__title">Start de voorstelling</span><span class="z-race-screen__hint">${race.horses} paarden stellen zich voor</span></button></div>`;
+    controls=`<p class="z-caption race-hint">Onthoud de nummers: daarop zet je in.</p><button class="z-button ${introOn?'z-button--primary':'z-button--secondary'} z-button--wide" id="race-bets">Naar de inzetten</button><div class="under-roll"><button class="z-button z-button--text" id="race-skip">Andere race</button></div>`;
   } else if(s.phase==='bet'){
     const now=H.chooser(s);
     title=now===null?'Iedereen heeft gekozen':`${escape(s.players[now])} kiest`;
@@ -537,8 +553,10 @@ function renderRace() {updateAppBar();
     raceStep(s=>btn.dataset.step==='horse'?H.setHorse(s,i,H.nextHorse(s,i,d)):H.setSips(s,i,b.sips+d));
     const again=$(focusKey); (again&&!again.disabled?again:$(`[data-step="${btn.dataset.step}"][data-player="${i}"]:not(:disabled)`))?.focus();
   });
+  $('#race-play')?.addEventListener('click',()=>{introOn=true;renderRace();});
+  const intro=s.phase==='look'&&$('#race-stage iframe');if(intro)speedUp(intro,H.INTRO_SPEED);
   $('#race-bets')?.addEventListener('click',()=>{raceStep(H.startBets);window.scrollTo({top:0,behavior:'smooth'});});
-  $('#race-look')?.addEventListener('click',()=>raceStep(s=>({...s,phase:'look'})));
+  $('#race-look')?.addEventListener('click',()=>raceStep(s=>({...s,phase:'look'}),true));
   $('#race-confirm')?.addEventListener('click',()=>{raceStep(H.confirmBet);$('#race-confirm, #race-start')?.focus();});
   $('#race-start')?.addEventListener('click',()=>{
     raceStep(H.startRace);
