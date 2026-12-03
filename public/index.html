@@ -10,9 +10,14 @@
 <link rel="stylesheet" href="/ds/tokens.css"><link rel="stylesheet" href="/ds/components.css"><link rel="stylesheet" href="/styles.css">
 </head>
 <body class="z-app">
-<header class="header">
+<header class="header app-bar">
   <a class="brand" href="#" aria-label="Zatlapp, naar de spellen"><img class="brand__mark" src="/favicon.svg" alt="" width="32" height="32"><span class="brand__name">Zatlapp<span aria-hidden="true">.</span></span></a>
-  <button class="z-icon-button" id="crew-nav" aria-label="Spelers toevoegen"></button>
+  <button class="z-icon-button app-bar__back" id="back-hub" aria-label="Terug naar de spellen" hidden></button>
+  <div class="app-bar__actions">
+    <button class="z-icon-button" id="show-rules" aria-label="Spelregels" hidden></button>
+    <button class="z-icon-button" id="new-game" aria-label="Opnieuw spelen" hidden></button>
+    <button class="z-icon-button" id="crew-nav" aria-label="Spelers toevoegen"></button>
+  </div>
 </header>
 <div class="z-divider header-divider" aria-hidden="true"><svg viewBox="96 0 128 26"><use href="/ds/ornaments.svg#whip" width="320" height="26"/></svg></div>
 <main id="app"></main>

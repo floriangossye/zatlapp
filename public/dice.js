@@ -11,6 +11,9 @@ export async function animateDice(stage, values, {reducedMotion = false, selecto
   if (!dice.length || dice.some(die => typeof die.animate !== 'function')) return;
   const height = parseFloat(getComputedStyle(stage).getPropertyValue('--throw-height')) || 56;
   const animations = [];
+  // Let the browser paint the faces that .rolling just made visible before the first frame moves,
+  // so the throw does not hitch at the start on slower phones.
+  await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
   try {
     dice.forEach((die, index) => {
       const cube = die.querySelector('.die-cube');
@@ -27,20 +30,28 @@ export async function animateDice(stage, values, {reducedMotion = false, selecto
         {transform: pose(-direction * 3, 6, -direction * 4, 1.04, .95), offset: .12},
         {transform: pose(direction * 18, -height, direction * 16, 1.05, 1.05, 22, -direction * 18), offset: .38},
         {transform: pose(-direction * 5, 3, -direction * 5, 1.06, .93), offset: .67},
-        {transform: pose(direction * 3, -14, direction * 3), offset: .80},
-        {transform: pose(0, 1, 0, 1.02, .98), offset: .93},
+        {transform: pose(direction * 3, -14, direction * 3), offset: .80, easing: 'ease-in'},
         {transform: pose(0, 0), offset: 1},
-      ], {duration, easing: 'cubic-bezier(.3, 0, .35, 1)', fill: 'forwards'}));
+      ], {duration, easing: 'cubic-bezier(.3, 0, .55, 1)', fill: 'forwards'}));
 
       const [startX, startY] = rotations[Number(die.dataset.value)];
       const [targetX, targetY] = rotations[values[index]];
       const endX = targetX + 720 * direction;
       const endY = targetY + (index === 0 ? 360 : -720);
-      animations.push(cube.animate([
+      const spin = cube.animate([
         {transform: rotate(startX, startY), offset: 0},
         {transform: rotate(startX + direction * 22, startY - 12), offset: .10},
         {transform: rotate(endX, endY), offset: 1},
-      ], {duration: duration * .67, easing: 'cubic-bezier(.15, .52, .38, 1)', fill: 'forwards'}));
+      ], {duration: duration * .67, easing: 'cubic-bezier(.15, .52, .38, 1)', fill: 'forwards'});
+      animations.push(spin);
+      // Once the spin lands, only the top face may show: through the stage perspective the
+      // side faces otherwise peek out next to the top face during the last hop.
+      // The spin's slow tail is only a few degrees, so hide them a little before it ends.
+      setTimeout(() => {
+        for (const face of cube.querySelectorAll('.die-face')) {
+          if (!face.classList.contains(`die-face--${values[index]}`)) face.style.visibility = 'hidden';
+        }
+      }, duration * .67 * .85);
 
       animations.push(shadow.animate([
         {transform: 'scale(1)', opacity: .22, offset: 0},
