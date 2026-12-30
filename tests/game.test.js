@@ -57,12 +57,11 @@ test('withPlayers ends the game below the minimum', () => {
   assert.equal(withPlayers(freshGame(['A','B','C']), ['A','B']), null);
 });
 
-test('renamePlayers keeps seats: names in arrays and keys follow the new name',async()=>{
+test('renamePlayers keeps seats: players and roles follow the new name',async()=>{
   const {renamePlayers}=await import('../public/game.js');
   const s={...freshGame(['Speler 1','Speler 2','Speler 3']),threeMan:'Speler 2',last:{player:'Speler 2'}};
   const n=renamePlayers(s,['Speler 1','Speler 2','Speler 3'],['Lotte','Jens','Speler 3','Speler 4']);
   assert.deepEqual(n.players,['Lotte','Jens','Speler 3']);assert.equal(n.threeMan,'Jens');assert.equal(n.last.player,'Jens');
-  assert.deepEqual(renamePlayers({Flo:1},['Flo','Sam'],['Lotte','Sam']),{Lotte:1});
   assert.equal(renamePlayers(null,['a'],['b']),null);
   assert.deepEqual(renamePlayers(['a'],['a'],['a']),['a']);
 });
@@ -72,4 +71,14 @@ test('renamePlayers leaves moved players alone',async()=>{
   const s={players:['Flo','Sam','Kim'],threeMan:'Flo'};
   assert.deepEqual(renamePlayers(s,['Flo','Sam','Kim'],['Sam','Flo','Kim']),s);
   assert.deepEqual(renamePlayers(s,['Flo','Sam','Kim'],['Sam','Flo','Lotte']),{players:['Flo','Sam','Lotte'],threeMan:'Flo'});
+});
+
+test('renamePlayers never touches the game state itself, whatever a player is called',async()=>{
+  const {renamePlayers}=await import('../public/game.js');
+  const {freshPietjesbak}=await import('../public/pietjesbak.js');
+  const three=freshGame(['turn','rolls','Kim']);
+  assert.deepEqual(renamePlayers(three,['turn','rolls','Kim'],['Lotte','rolls','Kim']),{...three,players:['Lotte','rolls','Kim']});
+  const piet=freshPietjesbak(['turn','phase','Kim']); // phase is 'turn'
+  assert.deepEqual(renamePlayers(piet,['turn','phase','Kim'],['Lotte','Jens','Kim']),{...piet,players:['Lotte','Jens','Kim']});
+  assert.deepEqual(renamePlayers([piet],['turn','phase','Kim'],['Lotte','phase','Kim'])[0].phase,'turn'); // undo history
 });
