@@ -5,15 +5,17 @@ export function playersFromCount(count) {
   return Array.from({length: count}, (_, i) => `Speler ${i + 1}`);
 }
 // Names typed in 'Wie doet er mee?' are seats: a new name on the same seat is the same player.
-// Renames every player name (array values and object keys) so a running game keeps its turn and roles.
+// Renames the players in a running game, so it keeps its turn and roles. Only the fields that hold a name change:
+// a player called 'turn' or 'bet' must never rename a key or a phase of the game state.
+const NAME_FIELDS = new Set(['players', 'threeMan', 'player']);
 export function renamePlayers(value, from, to) {
   const map = new Map();
   // A name that is still in the group (moved up or down) is the same player, not a rename.
   from.forEach((name, i) => { if (i < to.length && name !== to[i] && !to.includes(name) && !from.includes(to[i])) map.set(name, to[i]); });
   if (!map.size || value == null) return value;
-  const walk = v => typeof v === 'string' ? (map.has(v) ? map.get(v) : v)
-    : Array.isArray(v) ? v.map(walk)
-    : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [map.has(k) ? map.get(k) : k, walk(x)]))
+  const rename = v => map.has(v) ? map.get(v) : v;
+  const walk = v => Array.isArray(v) ? v.map(walk)
+    : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, NAME_FIELDS.has(k) ? (Array.isArray(x) ? x.map(rename) : rename(x)) : walk(x)]))
     : v;
   return walk(value);
 }

@@ -23,6 +23,7 @@ npm test
 | `design/figma-tokens.json` | Export van de Figma-variabelen en tekststijlen (collecties *Bruin café · …*) |
 | `scripts/build-tokens.mjs` | Genereert `public/ds/tokens.css` uit die export. Nooit `tokens.css` met de hand aanpassen |
 | `public/ds/components.css` | Componenten (`.z-button`, `.z-avatar`, `.z-chip`, `.z-die`, `.z-field`, `.z-result`, `.z-player-row`, ornamenten), dezelfde varianten als de Figma-component sets |
+| `public/fonts/` | Figtree en Fraunces, zelf gehost (geen verzoek naar Google). Nieuwe versie = nieuwe bestandsnaam, want de fonts blijven een jaar in de cache |
 | `public/ds/ornaments.svg` | Zweepslag-ornament (Horta) |
 | `public/ds.html` | Galerij met alle onderdelen live: `/ds.html` |
 | `public/styles.css` | Alleen layout van de app; geen eigen kleuren |
